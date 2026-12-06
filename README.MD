@@ -8,3 +8,10 @@ The suffix _-ify_ acknowledges its Fastify heritage, and _strata_ expresses its 
 Stratify remains fully compatible with the Fastify ecosystem.
 
 Read the documentation here: https://stratifyjs.github.io/
+
+## Contributing
+
+Start with [AGENTS.md](AGENTS.md) for repository conventions and the relevant
+development skills in [`.agents/skills/`](.agents/skills/). The guidance lives
+in this repository and can be read directly by contributors or their coding
+tools, even if those tools do not discover skills automatically.
