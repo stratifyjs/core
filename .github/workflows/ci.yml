@@ -9,10 +9,12 @@ on:
     paths-ignore:
       - "docs/**"
       - "**.[mM][dD]"
+      - ".agents/**"
   pull_request:
     paths-ignore:
       - "docs/**"
       - "**.[mM][dD]"
+      - ".agents/**"
 
 permissions:
   contents: read
