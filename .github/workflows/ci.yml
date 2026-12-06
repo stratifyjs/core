@@ -6,25 +6,86 @@ on:
       - main
       - next
       - "v*"
-    paths-ignore:
-      - "docs/**"
-      - "**.[mM][dD]"
-      - ".agents/**"
   pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "**.[mM][dD]"
-      - ".agents/**"
+  schedule:
+    # Recheck the locked dependency tree as new advisories are published.
+    - cron: "15 3 * * 1"
 
 permissions:
   contents: read
 
 jobs:
   test:
-    permissions:
-      contents: write
-      pull-requests: write
-    uses: fastify/workflows/.github/workflows/plugins-ci.yml@468d8888bf5527cb3843341f6e027d81a8b314f2 # v5
-    with:
-      lint: true
-      node-versions: '["22", "24", "26"]'
+    name: Test (Node ${{ matrix.node-version }}, ${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["22", "24", "26"]
+        os: [macos-latest, ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          check-latest: true
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm test
+
+  quality:
+    name: Lint and package
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          check-latest: true
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm run lint
+      - run: npm run test:package
+
+  audit:
+    name: Dependency audit and signatures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          check-latest: true
+          package-manager-cache: false
+      - name: Install locked dependencies
+        id: install
+        run: npm ci --ignore-scripts --no-audit
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=low
+      - name: Audit all dependencies
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm audit --include=dev --audit-level=low
+      - name: Verify registry signatures and attestations
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm audit signatures
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown

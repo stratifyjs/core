@@ -37,7 +37,8 @@
     "benchmark": "npm run build && node benchmarks/run.mjs",
     "prepare": "npm run build",
     "prepublishOnly": "npm run build && npm run test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:package": "npm run build && node scripts/check-package.js"
   },
   "author": "jean.antoine.michelet@gmail.com",
   "license": "MIT",

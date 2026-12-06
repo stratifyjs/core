@@ -8,7 +8,7 @@
   "files": {
     "includes": [
       "src/**",
-      "scripts/run-tests.js",
+      "scripts/**/*.js",
       "*.json",
       "*.ts",
       ".github/**",
