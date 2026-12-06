@@ -1,4 +1,8 @@
 import type { FastifyInstance } from "fastify";
+import {
+  STRATIFY_ERR_ADAPTER_FORBIDDEN_API,
+  STRATIFY_ERR_ADAPTER_READ_ONLY,
+} from "../errors";
 
 const forbiddenAdapterFastifyProperties = [
   "server",
@@ -99,19 +103,19 @@ export function restrictFastifyForAdapter(
       return readProperty(property);
     },
     set() {
-      throw readOnlyAdapterError();
+      throw new STRATIFY_ERR_ADAPTER_READ_ONLY();
     },
     defineProperty() {
-      throw readOnlyAdapterError();
+      throw new STRATIFY_ERR_ADAPTER_READ_ONLY();
     },
     deleteProperty() {
-      throw readOnlyAdapterError();
+      throw new STRATIFY_ERR_ADAPTER_READ_ONLY();
     },
     setPrototypeOf() {
-      throw readOnlyAdapterError();
+      throw new STRATIFY_ERR_ADAPTER_READ_ONLY();
     },
     preventExtensions() {
-      throw readOnlyAdapterError();
+      throw new STRATIFY_ERR_ADAPTER_READ_ONLY();
     },
   }) as AdapterFastifyInstance;
 }
@@ -119,17 +123,7 @@ export function restrictFastifyForAdapter(
 function ensureAdapterAccessAllowed(property: PropertyKey): void {
   if (!forbiddenProperties.has(property)) return;
 
-  throw new TypeError(
-    `Fastify API "${formatProperty(property)}" is not available in adapters. ` +
-      `Use an installer to configure or control the Fastify instance.`,
-  );
-}
-
-function readOnlyAdapterError(): TypeError {
-  return new TypeError(
-    "The Fastify instance is read-only in adapters. " +
-      "Use an installer to configure or control the Fastify instance.",
-  );
+  throw new STRATIFY_ERR_ADAPTER_FORBIDDEN_API(formatProperty(property));
 }
 
 function formatProperty(property: PropertyKey): string {

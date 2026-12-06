@@ -1,5 +1,9 @@
 import { describe, test, TestContext } from "node:test";
 import {
+  STRATIFY_ERR_ADAPTER_FORBIDDEN_API,
+  STRATIFY_ERR_ADAPTER_READ_ONLY,
+} from "../errors";
+import {
   createApp,
   createModule,
   createController,
@@ -245,12 +249,10 @@ describe("adapters integration", () => {
       expose: async ({ fastify }) => {
         const unsafeView = fastify as unknown as Record<PropertyKey, unknown>;
         for (const property of forbidden) {
-          t.assert.throws(() => unsafeView[property], {
-            name: "TypeError",
-            message:
-              `Fastify API "${String(property)}" is not available in adapters. ` +
-              "Use an installer to configure or control the Fastify instance.",
-          });
+          t.assert.throws(
+            () => unsafeView[property],
+            new STRATIFY_ERR_ADAPTER_FORBIDDEN_API(String(property)),
+          );
           t.assert.strictEqual(property in unsafeView, false);
           t.assert.strictEqual(
             Reflect.getOwnPropertyDescriptor(unsafeView, property),
@@ -260,12 +262,7 @@ describe("adapters integration", () => {
 
         t.assert.deepStrictEqual(Reflect.ownKeys(unsafeView), []);
 
-        const readOnlyError = {
-          name: "TypeError",
-          message:
-            "The Fastify instance is read-only in adapters. " +
-            "Use an installer to configure or control the Fastify instance.",
-        };
+        const readOnlyError = new STRATIFY_ERR_ADAPTER_READ_ONLY();
         t.assert.throws(
           () => Reflect.set(unsafeView, "version", "changed"),
           readOnlyError,

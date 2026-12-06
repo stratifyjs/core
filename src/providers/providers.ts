@@ -1,4 +1,9 @@
 import { Container } from "../container/container";
+import {
+  STRATIFY_ERR_INVALID_DEPENDENCY_REPLACEMENT,
+  STRATIFY_ERR_LIFECYCLE_CONTRACT_DEPENDENCIES,
+  STRATIFY_ERR_PROVIDER_SELF_DEPENDENCY,
+} from "../errors";
 import type { ModuleContext } from "../modules/module.types";
 import { deepClone } from "../utils/deep-clone";
 import {
@@ -63,8 +68,11 @@ export function createProvider<
           const received = replacement
             ? `"${replacement.name}"`
             : "no provider";
-          throw new Error(
-            `Provider "${self.name}" cannot replace dependency "${key}": expected provider "${name}", received ${received}.`,
+          throw new STRATIFY_ERR_INVALID_DEPENDENCY_REPLACEMENT(
+            self.name,
+            key,
+            name,
+            received,
           );
         }
       }
@@ -107,9 +115,7 @@ function ensureNoSelfDependency(provider: {
 }): void {
   for (const dependency of Object.values(provider.deps)) {
     if (dependency.name === provider.name) {
-      throw new Error(
-        `Provider "${provider.name}" cannot depend on a provider with the same name.`,
-      );
+      throw new STRATIFY_ERR_PROVIDER_SELF_DEPENDENCY(provider.name);
     }
   }
 }
@@ -131,14 +137,10 @@ function ensureNoContractsDepsWithHooks(
     if (provider.onReady) hooks.push("onReady");
     if (provider.onClose) hooks.push("onClose");
 
-    throw new Error(
-      [
-        `Invalid provider "${provider.name}": cannot declare both lifecycle hooks and contract dependencies.`,
-        `Detected hooks: [${hooks.join(", ")}].`,
-        `Detected contract dependencies: [${contracts}].`,
-        `Hooks execute in the root context, while contracts are bound at module level.`,
-        `To fix: remove the contract dependencies from this provider or relocate its hooks.`,
-      ].join("\n"),
+    throw new STRATIFY_ERR_LIFECYCLE_CONTRACT_DEPENDENCIES(
+      provider.name,
+      hooks.join(", "),
+      contracts,
     );
   }
 }

@@ -85,6 +85,12 @@ boundaries.
 - Prefer explicit `import type` when an import has no runtime use.
 - Keep public error messages descriptive and stable; tests assert exact messages
   where the diagnostic is part of the API.
+- Define framework-owned errors in `src/errors.ts` with `@fastify/error`,
+  unique `STRATIFY_ERR_*` codes and the appropriate base error type. Keep
+  constructors internal; preserve application and Fastify errors as-is.
+- Cover each error in `src/errors.test.ts` with its code, formatted message,
+  status code and inheritance. In behavioral tests, assert the expected error
+  instance when arguments are known, or match its code and dynamic message.
 - Do not add direct Fastify registrations when the existing builder or module
   registration path owns that behavior.
 - Do not edit `package-lock.json` unless dependencies intentionally change. The

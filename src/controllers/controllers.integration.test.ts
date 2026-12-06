@@ -1,4 +1,5 @@
 import test, { describe, TestContext } from "node:test";
+import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
 import { createProvider } from "../providers";
 import { createModule } from "../modules";
 import { createAdapter, createApp } from "..";
@@ -69,7 +70,7 @@ describe("routes builder integration", () => {
 
     await t.assert.rejects(
       () => createApp({ root }),
-      /Expected an async function for "\/bad handler"/,
+      new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK("/bad handler"),
     );
   });
 
@@ -95,7 +96,9 @@ describe("routes builder integration", () => {
 
     await t.assert.rejects(
       () => createApp({ root }),
-      /Expected an async function for "hook onRequest in module "root-bad"\[0\]"/,
+      new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK(
+        'hook onRequest in module "root-bad"[0]',
+      ),
     );
   });
 });
