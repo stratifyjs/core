@@ -1,5 +1,5 @@
-import { spawn } from "node:child_process";
 import { glob } from "glob";
+import { runTestProcess } from "./run-test-process.js";
 
 const files = await glob("src/**/*.test.ts");
 /* c8 ignore start */
@@ -8,10 +8,10 @@ if (files.length === 0) {
 }
 /* c8 ignore stop */
 
-const proc = spawn("node", ["--import", "tsx/esm", "--test", ...files], {
-  stdio: "inherit",
-});
-
-proc.on("exit", (code) => {
-  process.exit(code);
-});
+process.exitCode = runTestProcess(process.execPath, [
+  "--import",
+  "tsx/esm",
+  "--test",
+  ...files,
+  "scripts/run-test-process.test.js",
+]);

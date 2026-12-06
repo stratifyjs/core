@@ -15,3 +15,6 @@ Start with [AGENTS.md](AGENTS.md) for repository conventions and the relevant
 development skills in [`.agents/skills/`](.agents/skills/). The guidance lives
 in this repository and can be read directly by contributors or their coding
 tools, even if those tools do not discover skills automatically.
+
+For maintainer security checks, CI policy and release validation, see
+[the release validation guide](docs/release-validation.md).
