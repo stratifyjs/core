@@ -92,8 +92,16 @@ export const STRATIFY_ERR_ADAPTER_READ_ONLY = createError<[]>(
 export const STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK = createError<[string]>(
   "STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK",
   'Expected an async function for "%s". ' +
-    "Stratify enforces the use of async functions for hooks and route handlers " +
+    "Stratify enforces the use of async functions for asynchronous hooks and route handlers " +
     "to avoid mixing promise and callback paradigms, which can cause unexpected behavior.",
+  500,
+  TypeError,
+);
+
+export const STRATIFY_ERR_EXPECTED_SYNC_CALLBACK = createError<[string]>(
+  "STRATIFY_ERR_EXPECTED_SYNC_CALLBACK",
+  'Expected a synchronous function for "%s". ' +
+    "Fastify registration hooks do not await promises.",
   500,
   TypeError,
 );

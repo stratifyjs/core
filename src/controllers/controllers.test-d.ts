@@ -1,5 +1,5 @@
 import { Type } from "@sinclair/typebox";
-import { expectType } from "tsd";
+import { expectError, expectType } from "tsd";
 import { createModule } from "../modules";
 import { createController } from "./controllers";
 
@@ -40,4 +40,38 @@ const controller = createController({
 createModule({
   name: "root",
   controllers: [controller],
+});
+
+createController({
+  build({ builder }) {
+    builder.addRoute({
+      url: "/abort",
+      method: "GET",
+      handler: async () => "ok",
+      onRequestAbort: [async () => {}],
+    });
+    expectError(
+      builder.addRoute({
+        url: "/abort",
+        method: "GET",
+        handler: async () => "ok",
+        onRequestAbort: () => {},
+      }),
+    );
+    expectError(
+      builder.addRoute({
+        url: "/abort",
+        method: "GET",
+        handler: async () => "ok",
+        onRequestAbort: [async () => {}, () => {}],
+      }),
+    );
+    expectError(
+      builder.addRoute({
+        url: "/",
+        method: "GET",
+        handler: () => "sync",
+      }),
+    );
+  },
 });

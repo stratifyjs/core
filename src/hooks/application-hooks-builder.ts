@@ -1,6 +1,6 @@
 import {
   ensureAsyncCallback,
-  ensureAsyncCallbacks,
+  ensureSyncCallback,
 } from "../utils/ensure-async-callback";
 import type { AppHookMap, AppHookName } from "./hooks.types";
 
@@ -18,27 +18,40 @@ export class AppHooksBuilder {
 
   addHook<T extends AppHookName>(
     name: T,
-    handler: AppHookMap[T][number],
+    handler: AppHookMap[NoInfer<T>][number],
   ): this {
-    ensureAsyncCallback(
-      `App hook "${name}" in module "${this.moduleName}"`,
-      handler,
-    );
-
+    this.validateHook(name, handler);
     this.hooks[name].push(handler as never);
     return this;
   }
 
-  addHooks<T extends AppHookName>(name: T, handlers: AppHookMap[T]): this {
-    ensureAsyncCallbacks(
-      `App hook "${name}" in module "${this.moduleName}"`,
-      handlers,
-    );
-
+  // The empty tuple alternative makes TypeScript check each array literal
+  // element instead of inferring a common void-returning function type.
+  addHooks<T extends AppHookName>(
+    name: T,
+    handlers: AppHookMap[NoInfer<T>] | [],
+  ): this {
+    for (const [i, handler] of handlers.entries()) {
+      this.validateHook(name, handler, `[${i}]`);
+    }
     for (const handler of handlers) {
       this.hooks[name].push(handler as never);
     }
     return this;
+  }
+
+  private validateHook(
+    name: AppHookName,
+    handler: AppHookMap[AppHookName][number],
+    suffix = "",
+  ): void {
+    const description = `App hook "${name}" in module "${this.moduleName}"${suffix}`;
+    if (name === "onRoute" || name === "onRegister") {
+      ensureSyncCallback(description, handler);
+      return;
+    }
+
+    ensureAsyncCallback(description, handler);
   }
 
   getHooks(): Readonly<AppHookMap> {
