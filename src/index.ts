@@ -19,6 +19,7 @@ import { Container } from "./container/container";
 import { describeTree } from "./printer/describe-tree";
 import { getModuleId, registerModule } from "./modules/module";
 import type { ModuleAny, ModuleContext } from "./modules/module.types";
+import { validateModuleBindings } from "./modules/validate-bindings";
 
 export interface CreateAppOptions {
   root: ModuleAny;
@@ -86,7 +87,10 @@ export async function createApp({
       "Either provide fastifyInstance or serverOptions, not both.",
     );
   }
-  const fastify = fastifyInstance ?? Fastify(serverOptions);
+  const overrideMap = new Map<string, ProviderAny>();
+  for (const p of overrides) {
+    overrideMap.set(p.name, p);
+  }
 
   const moduleNameToId: InstancesMap = new Map();
   const providerNameToId: InstancesMap = new Map();
@@ -128,16 +132,14 @@ export async function createApp({
         moduleContext,
       );
     }
+
+    validateModuleBindings(m, overrideMap);
   });
   const providersByName = new Map(
     [...allProviders].map((provider) => [provider.name, provider]),
   );
 
-  const overrideMap = new Map<string, ProviderAny>();
-  for (const p of overrides) {
-    overrideMap.set(p.name, p);
-  }
-
+  const fastify = fastifyInstance ?? Fastify(serverOptions);
   const container = new Container(overrideMap);
   const ctx = {
     name: root.name,
