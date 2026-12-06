@@ -150,7 +150,7 @@ describe("createProvider", () => {
     t.assert.strictEqual(await service.resolve(), "repository");
   });
 
-  test("withProviders rejects a replacement with the parent's provider name", (t: TestContext) => {
+  test("withProviders rejects replacements with different provider names", (t: TestContext) => {
     const repository = createProvider({
       name: "repository",
       expose: () => "repository",
@@ -160,18 +160,80 @@ describe("createProvider", () => {
       deps: { repository },
       expose: ({ repository }) => repository,
     });
-    const replacement = createProvider({
-      name: service.name,
-      expose: () => "replacement",
+    for (const name of ["fake-repository", service.name]) {
+      const replacement = createProvider({
+        name,
+        expose: () => "replacement",
+      });
+
+      t.assert.throws(
+        () => service.withProviders(() => ({ repository: replacement })),
+        {
+          message: `Provider "service" cannot replace dependency "repository": expected provider "repository", received "${name}".`,
+        },
+      );
+    }
+  });
+
+  test("withProviders rejects renaming a cloned dependency and preserves the original", async (t: TestContext) => {
+    const repository = createProvider({
+      name: "repository",
+      expose: () => "real",
+    });
+    const service = createProvider({
+      name: "service",
+      deps: { repo: repository },
+      expose: ({ repo }) => repo,
     });
 
     t.assert.throws(
-      () => service.withProviders(() => ({ repository: replacement })),
+      () =>
+        service.withProviders((deps) => {
+          deps.repo.name = "fake-repository";
+          return deps;
+        }),
       {
         message:
-          'Provider "service" cannot depend on a provider with the same name.',
+          'Provider "service" cannot replace dependency "repo": expected provider "repository", received "fake-repository".',
       },
     );
+    t.assert.strictEqual(repository.name, "repository");
+    t.assert.strictEqual(await service.resolve(), "real");
+  });
+
+  test("withProviders rejects removing a declared dependency", (t: TestContext) => {
+    const repository = createProvider({
+      name: "repository",
+      expose: () => "real",
+    });
+    const deps: Record<string, typeof repository> = { repository };
+    const service = createProvider({
+      name: "service",
+      deps,
+      expose: ({ repository }) => repository,
+    });
+
+    t.assert.throws(() => service.withProviders(() => ({})), {
+      message:
+        'Provider "service" cannot replace dependency "repository": expected provider "repository", received no provider.',
+    });
+  });
+
+  test("withProviders accepts a concrete replacement preserving the contract name", async (t: TestContext) => {
+    const port = contract<string>("repository");
+    const service = createProvider({
+      name: "service",
+      deps: { repo: port },
+      expose: ({ repo }) => repo,
+    });
+    const fake = createProvider({
+      name: port.name,
+      expose: () => "fake",
+    });
+    const replaced = service.withProviders(() => ({ repo: fake }));
+
+    t.assert.strictEqual(await replaced.resolve(), "fake");
+    t.assert.strictEqual(service.deps.repo, port);
   });
 
   test("providers can leverage Fastify application hooks", async (t: TestContext) => {

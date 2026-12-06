@@ -51,9 +51,27 @@ export function createProvider<
         bindings: [],
       }),
     withProviders(updater: (existingDeps: ProviderDepsMap) => ProviderDepsMap) {
+      const originalNames = Object.entries<ProviderAny>(self.deps).map(
+        ([key, dependency]) => ({ key, name: dependency.name }),
+      );
+      const deps = updater(deepClone(self.deps));
+      const replacements = new Map(Object.entries<ProviderAny>(deps));
+
+      for (const { key, name } of originalNames) {
+        const replacement = replacements.get(key);
+        if (replacement?.name !== name) {
+          const received = replacement
+            ? `"${replacement.name}"`
+            : "no provider";
+          throw new Error(
+            `Provider "${self.name}" cannot replace dependency "${key}": expected provider "${name}", received ${received}.`,
+          );
+        }
+      }
+
       return createProvider<ProviderDepsMap, Value>({
         ...self,
-        deps: updater(deepClone(self.deps)),
+        deps,
       });
     },
   };
