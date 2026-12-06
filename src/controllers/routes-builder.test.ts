@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert";
+import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
 import { RoutesBuilder } from "./routes-builder";
 import { StratifyRouteOptions } from "./controllers.types";
 
@@ -112,8 +113,9 @@ describe("RoutesBuilder", () => {
 
       assert.throws(
         () => builder.addRoute(optsSingle),
-        // now matches actual format with [0] suffix
-        /Expected an async function for "hook onRequest in module "root"\[\d*\]?"|hook .+ in module "root"\[\d*\]?/,
+        new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK(
+          `hook ${hook} in module "root"[0]`,
+        ),
       );
 
       // Array containing a non-async function
@@ -126,8 +128,8 @@ describe("RoutesBuilder", () => {
 
       assert.throws(
         () => builder.addRoute(optsArray),
-        new RegExp(
-          `Expected an async function for "hook ${hook} in module "root"\\[0\\]"`,
+        new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK(
+          `hook ${hook} in module "root"[0]`,
         ),
       );
     }
@@ -145,7 +147,7 @@ describe("RoutesBuilder", () => {
 
     assert.throws(
       () => builder.addRoute(opts),
-      /Expected an async function for "\/bad-handler handler"/,
+      new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK("/bad-handler handler"),
     );
   });
 

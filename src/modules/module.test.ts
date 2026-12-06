@@ -34,10 +34,11 @@ describe("module integration", () => {
       subModules: [foo, fooAlias],
     });
 
-    await t.assert.rejects(
-      () => createApp({ root }),
-      /Duplicate module name "foo" bound to different instances: m\d+ vs m\d+\./,
-    );
+    await t.assert.rejects(() => createApp({ root }), {
+      code: "STRATIFY_ERR_DUPLICATE_MODULE_NAME",
+      message:
+        /Duplicate module name "foo" bound to different instances: m\d+ vs m\d+\./,
+    });
   });
 
   test("Alias in nested subModules should not be allowed", async (t: TestContext) => {
@@ -57,10 +58,11 @@ describe("module integration", () => {
       ],
     });
 
-    await t.assert.rejects(
-      () => createApp({ root }),
-      /Duplicate module name "foo" bound to different instances: m\d+ vs m\d+\./,
-    );
+    await t.assert.rejects(() => createApp({ root }), {
+      code: "STRATIFY_ERR_DUPLICATE_MODULE_NAME",
+      message:
+        /Duplicate module name "foo" bound to different instances: m\d+ vs m\d+\./,
+    });
   });
 
   test("encapsulation=true (default) isolates decorations between sibling subModules", async (t: TestContext) => {

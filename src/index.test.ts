@@ -1,6 +1,10 @@
 import { describe, test, TestContext } from "node:test";
 import Fastify from "fastify";
 import {
+  STRATIFY_ERR_CONFLICTING_APP_OPTIONS,
+  STRATIFY_ERR_PROVIDER_NOT_REGISTERED,
+} from "./errors";
+import {
   contract,
   createApp,
   createController,
@@ -53,11 +57,17 @@ describe("createApp", () => {
 
     const app = await createApp({ root });
 
-    await t.assert.rejects(() => app.ioc.get(usersProvider), {
-      message: 'Provider "users" is not registered in the application.',
-    });
-    await t.assert.rejects(() => app.ioc.get("missing-users"), {
-      message: 'Provider "missing-users" is not registered in the application.',
+    await t.assert.rejects(
+      () => app.ioc.get(usersProvider),
+      new STRATIFY_ERR_PROVIDER_NOT_REGISTERED("users"),
+    );
+    await t.assert.rejects(
+      () => app.ioc.get("missing-users"),
+      new STRATIFY_ERR_PROVIDER_NOT_REGISTERED("missing-users"),
+    );
+    await t.assert.rejects(() => app.ioc.get("missing-%s-%d"), {
+      code: "STRATIFY_ERR_PROVIDER_NOT_REGISTERED",
+      message: 'Provider "missing-%s-%d" is not registered in the application.',
     });
     t.assert.strictEqual(exposeCalled, false);
 
@@ -143,9 +153,7 @@ describe("createApp", () => {
 
     await t.assert.rejects(
       () => createApp({ fastifyInstance, serverOptions: {}, root }),
-      {
-        message: "Either provide fastifyInstance or serverOptions, not both.",
-      },
+      new STRATIFY_ERR_CONFLICTING_APP_OPTIONS(),
     );
 
     await fastifyInstance.close();

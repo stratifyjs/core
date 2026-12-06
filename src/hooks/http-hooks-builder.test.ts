@@ -1,5 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert";
+import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
 import type { HttpHookName } from "./hooks.types";
 import { HttpHooksBuilder } from "./http-hooks-builder";
 
@@ -51,8 +52,8 @@ describe("HttpHooksBuilder", () => {
     for (const hook of HOOKS) {
       assert.throws(
         () => builder.addHook(hook, syncFn as never),
-        new RegExp(
-          `Expected an async function for "Hook \\"${hook}\\" in module \\"mod\\""`,
+        new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK(
+          `Hook "${hook}" in module "mod"`,
         ),
       );
     }

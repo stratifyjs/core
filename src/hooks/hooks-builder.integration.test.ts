@@ -1,4 +1,5 @@
 import { describe, test, TestContext } from "node:test";
+import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
 import {
   createAdapter,
   createApp,
@@ -98,7 +99,9 @@ describe("HTTP hooks builder integration", () => {
 
     await t.assert.rejects(
       () => createApp({ root }),
-      /Expected an async function for "Hook "onRequest" in module "root-bad-hook"/,
+      new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK(
+        'Hook "onRequest" in module "root-bad-hook"',
+      ),
     );
   });
 

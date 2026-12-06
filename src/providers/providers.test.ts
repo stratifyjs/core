@@ -1,4 +1,5 @@
 import { describe, test, TestContext } from "node:test";
+import { STRATIFY_ERR_LIFECYCLE_CONTRACT_DEPENDENCIES } from "../errors";
 import { contract, createProvider } from "./providers";
 import { createModule } from "../modules";
 import { createApp, createController, createHooks, createInstaller } from "..";
@@ -113,8 +114,27 @@ describe("createProvider", () => {
           expose: ({ alias }) => alias,
         }),
       {
+        code: "STRATIFY_ERR_PROVIDER_SELF_DEPENDENCY",
         message:
           'Provider "service" cannot depend on a provider with the same name.',
+      },
+    );
+  });
+
+  test("preserves errors thrown by application providers", async (t: TestContext) => {
+    const failure = new Error("application failure");
+    const provider = createProvider({
+      name: "failing-service",
+      expose: () => {
+        throw failure;
+      },
+    });
+
+    await t.assert.rejects(
+      () => provider.resolve(),
+      (error: unknown) => {
+        t.assert.strictEqual(error, failure);
+        return true;
       },
     );
   });
@@ -130,6 +150,7 @@ describe("createProvider", () => {
           expose: ({ port }) => port,
         }),
       {
+        code: "STRATIFY_ERR_PROVIDER_SELF_DEPENDENCY",
         message:
           'Provider "service" cannot depend on a provider with the same name.',
       },
@@ -169,6 +190,7 @@ describe("createProvider", () => {
       t.assert.throws(
         () => service.withProviders(() => ({ repository: replacement })),
         {
+          code: "STRATIFY_ERR_INVALID_DEPENDENCY_REPLACEMENT",
           message: `Provider "service" cannot replace dependency "repository": expected provider "repository", received "${name}".`,
         },
       );
@@ -193,6 +215,7 @@ describe("createProvider", () => {
           return deps;
         }),
       {
+        code: "STRATIFY_ERR_INVALID_DEPENDENCY_REPLACEMENT",
         message:
           'Provider "service" cannot replace dependency "repo": expected provider "repository", received "fake-repository".',
       },
@@ -214,6 +237,7 @@ describe("createProvider", () => {
     });
 
     t.assert.throws(() => service.withProviders(() => ({})), {
+      code: "STRATIFY_ERR_INVALID_DEPENDENCY_REPLACEMENT",
       message:
         'Provider "service" cannot replace dependency "repository": expected provider "repository", received no provider.',
     });
@@ -354,10 +378,11 @@ describe("createProvider", () => {
       installers: [installer],
     });
 
-    await t.assert.rejects(
-      () => createApp({ root }),
-      /Duplicate provider name "foo" bound to different instances: p\d+ vs p\d+\./,
-    );
+    await t.assert.rejects(() => createApp({ root }), {
+      code: "STRATIFY_ERR_DUPLICATE_PROVIDER_NAME",
+      message:
+        /Duplicate provider name "foo" bound to different instances: p\d+ vs p\d+\./,
+    });
   });
 
   test("provider.withProviders replaces deps with same type", async (t: TestContext) => {
@@ -427,15 +452,13 @@ describe("contract bindings", () => {
       bindings: [],
     });
 
-    await t.assert.rejects(
-      () => createApp({ root }),
-      /Contract provider "mailer" has no binding in module "root"/,
-    );
+    await t.assert.rejects(() => createApp({ root }), {
+      code: "STRATIFY_ERR_MISSING_CONTRACT_BINDING",
+      message: 'Contract provider "mailer" has no binding in module "root".',
+    });
   });
 
   test("provider cannot declare hooks and contract dependencies at the same time (detailed error)", async (t: TestContext) => {
-    t.plan(6);
-
     const MAILER_TOKEN = "mailer";
     const Mailer = contract<{ send: (to: string, msg: string) => void }>(
       MAILER_TOKEN,
@@ -444,38 +467,21 @@ describe("contract bindings", () => {
     const DB_TOKEN = "db";
     const Db = contract<{ whatever: () => void }>(DB_TOKEN);
 
-    try {
-      createProvider({
-        name: "mailer-hook-provider",
-        deps: { mailer: Mailer, db: Db },
-        expose: () => ({ x: 1 }),
-        onReady: async () => {},
-        onClose: async () => {},
-      });
-    } catch (e) {
-      const err = e as Error;
-
-      t.assert.ok(err);
-
-      const msg = err!.message;
-      t.assert.match(
-        msg,
-        /Invalid provider "mailer-hook-provider": cannot declare both lifecycle hooks and contract dependencies/,
-      );
-      t.assert.match(msg, /Detected hooks: \[onReady, onClose\]\./);
-      t.assert.match(
-        msg,
-        /Detected contract dependencies: \["mailer", "db"\]\./,
-      );
-      t.assert.match(
-        msg,
-        /Hooks execute in the root context, while contracts are bound at module level\./,
-      );
-      t.assert.match(
-        msg,
-        /To fix: remove the contract dependencies from this provider or relocate its hooks\./,
-      );
-    }
+    t.assert.throws(
+      () =>
+        createProvider({
+          name: "mailer-hook-provider",
+          deps: { mailer: Mailer, db: Db },
+          expose: () => ({ x: 1 }),
+          onReady: async () => {},
+          onClose: async () => {},
+        }),
+      new STRATIFY_ERR_LIFECYCLE_CONTRACT_DEPENDENCIES(
+        "mailer-hook-provider",
+        "onReady, onClose",
+        '"mailer", "db"',
+      ),
+    );
   });
 
   test("resolves correctly when contract has binding", async (t: TestContext) => {

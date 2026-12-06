@@ -23,7 +23,7 @@ async function assertInvalidApp(
 
   await t.assert.rejects(
     () => createApp({ root, fastifyInstance, overrides }),
-    { message },
+    { code: "STRATIFY_ERR_INVALID_MODULE_BINDINGS", message },
   );
 
   t.assert.strictEqual(fastifyInstance.hasDecorator("ioc"), false);
@@ -409,6 +409,7 @@ describe("module binding validation", () => {
     await t.assert.rejects(
       () => createApp({ root, overrides: [override], fastifyInstance }),
       {
+        code: "STRATIFY_ERR_MISSING_CONTRACT_BINDING",
         message: 'Contract provider "missing" has no binding in module "root".',
       },
     );

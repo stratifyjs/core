@@ -20,6 +20,12 @@ import { describeTree } from "./printer/describe-tree";
 import { getModuleId, registerModule } from "./modules/module";
 import type { ModuleAny, ModuleContext } from "./modules/module.types";
 import { validateModuleBindings } from "./modules/validate-bindings";
+import {
+  STRATIFY_ERR_CONFLICTING_APP_OPTIONS,
+  STRATIFY_ERR_DUPLICATE_MODULE_NAME,
+  STRATIFY_ERR_DUPLICATE_PROVIDER_NAME,
+  STRATIFY_ERR_PROVIDER_NOT_REGISTERED,
+} from "./errors";
 
 export interface CreateAppOptions {
   root: ModuleAny;
@@ -67,9 +73,7 @@ class ApplicationIocContainer implements IocContainer {
       : undefined;
 
     if (!provider || !providerContext) {
-      throw new Error(
-        `Provider "${providerName}" is not registered in the application.`,
-      );
+      throw new STRATIFY_ERR_PROVIDER_NOT_REGISTERED(providerName);
     }
 
     return this.container.get(provider, providerContext);
@@ -83,9 +87,7 @@ export async function createApp({
   overrides = [],
 }: CreateAppOptions): Promise<FastifyInstance> {
   if (fastifyInstance && serverOptions) {
-    throw new Error(
-      "Either provide fastifyInstance or serverOptions, not both.",
-    );
+    throw new STRATIFY_ERR_CONFLICTING_APP_OPTIONS();
   }
   const overrideMap = new Map<string, ProviderAny>();
   for (const p of overrides) {
@@ -227,9 +229,7 @@ function ensureModuleNameUnicity(map: InstancesMap, mod: ModuleAny): void {
     return;
   }
   if (existing !== id) {
-    throw new Error(
-      `Duplicate module name "${mod.name}" bound to different instances: ${existing} vs ${id}.`,
-    );
+    throw new STRATIFY_ERR_DUPLICATE_MODULE_NAME(mod.name, existing, id);
   }
 }
 
@@ -242,8 +242,6 @@ function ensureProviderNameUnicity(map: InstancesMap, p: ProviderAny): void {
   }
 
   if (existing !== id) {
-    throw new Error(
-      `Duplicate provider name "${p.name}" bound to different instances: ${existing} vs ${id}.`,
-    );
+    throw new STRATIFY_ERR_DUPLICATE_PROVIDER_NAME(p.name, existing, id);
   }
 }

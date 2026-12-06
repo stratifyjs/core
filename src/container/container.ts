@@ -1,4 +1,5 @@
 import type { ModuleContext } from "../modules/module.types";
+import { STRATIFY_ERR_MISSING_CONTRACT_BINDING } from "../errors";
 import type {
   DepValues,
   ProviderAny,
@@ -54,9 +55,7 @@ export class Container {
     if (provider.isContract) {
       const bound = ctx.bindings.find((p) => p.name === provider.name);
       if (!bound) {
-        throw new Error(
-          `Contract provider "${prov.name}" has no binding in module "${ctx.name}".`,
-        );
+        throw new STRATIFY_ERR_MISSING_CONTRACT_BINDING(prov.name, ctx.name);
       }
       provider = bound;
     }

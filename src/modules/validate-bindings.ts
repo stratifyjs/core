@@ -1,3 +1,4 @@
+import { STRATIFY_ERR_INVALID_MODULE_BINDINGS } from "../errors";
 import type { ProviderAny } from "../providers/providers.types";
 import type { ModuleAny } from "./module.types";
 
@@ -80,12 +81,8 @@ export function validateModuleBindings(
     return `  - ${name}: no matching contract dependency found.`;
   });
 
-  throw new Error(
-    [
-      `Invalid bindings in module ${JSON.stringify(mod.name)}:`,
-      ...diagnostics,
-      "Bindings must implement contracts reachable from the module's controllers, hooks, installers or provider dependencies.",
-      "To fix: inject a matching contract or remove the unused binding and inject the concrete provider directly.",
-    ].join("\n"),
+  throw new STRATIFY_ERR_INVALID_MODULE_BINDINGS(
+    JSON.stringify(mod.name),
+    diagnostics.join("\n"),
   );
 }
