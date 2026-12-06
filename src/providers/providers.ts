@@ -59,8 +59,17 @@ export function createProvider<
       const originalNames = Object.entries<ProviderAny>(self.deps).map(
         ([key, dependency]) => ({ key, name: dependency.name }),
       );
-      const deps = updater(deepClone(self.deps));
-      const replacements = new Map(Object.entries<ProviderAny>(deps));
+      // The updater receives detached definitions so it cannot mutate the
+      // original dependency graph through its argument. Remember which
+      // definitions are snapshots, rather than newly selected providers.
+      const snapshot = deepClone(self.deps);
+      const originals = new Map<ProviderAny, ProviderAny>();
+      for (const [key, dependency] of Object.entries<ProviderAny>(self.deps)) {
+        originals.set(snapshot[key], dependency);
+      }
+      const updated = updater(snapshot);
+      const deps = { ...updated };
+      const replacements = new Map(Object.entries<ProviderAny>(updated));
 
       for (const { key, name } of originalNames) {
         const replacement = replacements.get(key);
@@ -74,6 +83,15 @@ export function createProvider<
             name,
             received,
           );
+        }
+      }
+
+      // Returning a snapshot selects the original object, not a cloned
+      // provider (whose identity and resolution closures would disagree).
+      for (const [key, replacement] of replacements) {
+        const original = originals.get(replacement);
+        if (original) {
+          Object.assign(deps, { [key]: original });
         }
       }
 

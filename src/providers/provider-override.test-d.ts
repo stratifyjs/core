@@ -42,3 +42,13 @@ expectType<
 >(repoDouble);
 
 expectError(repo.withProviders((deps) => ({ ...deps, db: 1 })));
+
+const service = createProvider({
+  name: "service",
+  deps: { repo, db },
+  expose: ({ repo, db }) => ({ repo, url: db.url }),
+});
+const modified = service.withProviders((deps) => ({ ...deps, db }));
+expectType<typeof service>(modified);
+expectType<typeof repo>(modified.deps.repo);
+expectType<Promise<{ repo: string; url: string }>>(modified.resolve());

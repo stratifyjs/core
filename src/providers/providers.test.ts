@@ -224,6 +224,82 @@ describe("createProvider", () => {
     t.assert.strictEqual(await service.resolve(), "real");
   });
 
+  test("withProviders preserves untouched definitions and singleton identities", async (t: TestContext) => {
+    let acquisitions = 0;
+    const shared = createProvider({
+      name: "shared",
+      expose: () => ({ instance: ++acquisitions }),
+    });
+    const derived = createProvider({
+      name: "derived",
+      deps: { shared },
+      expose: ({ shared }) => shared,
+    });
+    const repository = createProvider({
+      name: "repository",
+      expose: () => "real",
+    });
+    const fake = createProvider({
+      name: repository.name,
+      expose: () => "fake",
+    });
+    const consumer = createProvider({
+      name: "consumer",
+      deps: { derived, repository },
+      expose: ({ derived, repository }) => ({ derived, repository }),
+    });
+    const replaced = consumer.withProviders((deps) => ({
+      ...deps,
+      repository: fake,
+    }));
+    t.assert.notStrictEqual(replaced, consumer);
+    t.assert.notStrictEqual(replaced.deps, consumer.deps);
+    t.assert.strictEqual(replaced.deps.derived, derived);
+    t.assert.strictEqual(replaced.deps.repository, fake);
+    t.assert.strictEqual(consumer.deps.repository, repository);
+
+    const root = createModule({
+      name: "root",
+      installers: [
+        createInstaller({
+          deps: { derived, shared, replaced },
+          install: () => {},
+        }),
+      ],
+    });
+    const app = await createApp({ root });
+    t.after(() => app.close());
+    const value = await app.ioc.get(replaced);
+    t.assert.strictEqual(value.derived, await app.ioc.get(shared));
+    t.assert.strictEqual(value.repository, "fake");
+    t.assert.strictEqual(acquisitions, 1);
+    t.assert.notStrictEqual((await replaced.resolve()).derived, value.derived);
+    t.assert.notStrictEqual((await consumer.resolve()).derived, value.derived);
+  });
+
+  test("withProviders applies replacements rather than mutations to snapshots", async (t: TestContext) => {
+    const leaf = createProvider({ name: "leaf", expose: () => "original" });
+    const dependency = createProvider({
+      name: "dependency",
+      deps: { leaf },
+      expose: ({ leaf }) => leaf,
+    });
+    const consumer = createProvider({
+      name: "consumer",
+      deps: { dependency },
+      expose: ({ dependency }) => dependency,
+    });
+    const unchanged = consumer.withProviders((deps) => {
+      deps.dependency.deps.leaf.expose = () => "changed";
+      deps.dependency.expose = () => "changed";
+      return deps;
+    });
+    t.assert.strictEqual(unchanged.deps.dependency, dependency);
+    t.assert.strictEqual(dependency.deps.leaf, leaf);
+    t.assert.strictEqual(await unchanged.resolve(), "original");
+    t.assert.strictEqual(await consumer.resolve(), "original");
+  });
+
   test("withProviders rejects removing a declared dependency", (t: TestContext) => {
     const repository = createProvider({
       name: "repository",
