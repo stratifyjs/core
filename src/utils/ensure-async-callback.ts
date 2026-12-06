@@ -26,9 +26,6 @@ export function ensureAsyncCallbacks(
   }
 }
 
-// Validate at registration without wrapping or invoking the callback.
-// Fastify invokes synchronous registration hooks directly and does not await
-// promises returned by ordinary functions.
 export function ensureSyncCallback(name: string, fn: AnyFn): void {
   if (typeof fn !== "function" || fn instanceof AsyncFunction) {
     throw new STRATIFY_ERR_EXPECTED_SYNC_CALLBACK(name);
