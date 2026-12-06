@@ -93,8 +93,9 @@ boundaries.
   instance when arguments are known, or match its code and dynamic message.
 - Do not add direct Fastify registrations when the existing builder or module
   registration path owns that behavior.
-- Do not edit `package-lock.json` unless dependencies intentionally change. The
-  repository's `.npmrc` disables local lockfile updates by default.
+- Keep the committed `package-lock.json` enabled for npm installs. Use
+  `npm ci --ignore-scripts` locally for reproducible installs, and update the
+  lockfile only when dependencies intentionally change.
 - Do not commit generated `dist/`, `coverage/`, or `node_modules/` content.
 
 ## Tests and validation
