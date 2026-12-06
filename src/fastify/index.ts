@@ -1,5 +1,4 @@
 export { createAdapter, createAdapter as adapter } from "./adapters";
-export { createInstaller, createInstaller as installer } from "./installers";
 export type {
   AdapterAny,
   AdapterDef,
@@ -8,6 +7,7 @@ export type {
   AdapterOptions,
   AdapterValues,
 } from "./adapters.types";
+export { createInstaller, createInstaller as installer } from "./installers";
 export type {
   InstallerBuilderCallback,
   InstallerConfig,

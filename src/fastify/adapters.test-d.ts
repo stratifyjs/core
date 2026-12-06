@@ -1,5 +1,5 @@
-import { expectError, expectType } from "tsd";
 import type { FastifyInstance } from "fastify";
+import { expectError, expectType } from "tsd";
 import { createAdapter } from "./adapters";
 import { createInstaller } from "./installers";
 
@@ -31,6 +31,7 @@ createAdapter({
     expectError(fastify.close);
     expectError(fastify.inject);
     expectError(fastify.withTypeProvider);
+    // biome-ignore lint/suspicious/noAssignInExpressions: Assert the version is read-only.
     expectError((fastify.version = "changed"));
 
     return fastify.externalPluginClient;

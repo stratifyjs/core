@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
-import type { ProvidersMap, ExposeDeps } from "../../src/providers";
 import type { Container } from "../../src/container/container";
+import type { ExposeDeps, ProvidersMap } from "../../src/providers";
 import type { ModuleContext } from "../modules/module.types";
 
 /**

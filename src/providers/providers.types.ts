@@ -1,11 +1,11 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
 export type BivariantCallback<T extends (...args: any) => any> = {
   bivarianceHack: T;
 }["bivarianceHack"];
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
 export type ProviderAny = ProviderDef<any, any>;
 
 export type BaseProviderDepsMap = Record<string, ProviderAny>;
@@ -64,11 +64,11 @@ export interface ProviderOptions<
 }
 // --- Helpers to create type abstractions from concret providers ---
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
 export type ProviderContract<Value> = ProviderDef<any, Value>;
 
 export type InferProviderContract<P> =
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
   P extends ProviderDef<any, infer Value> ? ProviderContract<Value> : never;
 
 export type ProvidersMap = Record<string, ProviderAny>;

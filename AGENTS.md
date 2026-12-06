@@ -81,7 +81,7 @@ boundaries.
 ## Coding conventions
 
 - Target Node.js/TypeScript ES2022 with ESM syntax and strict type checking.
-- Use double quotes, semicolons, and trailing commas, as enforced by Prettier.
+- Use double quotes, semicolons, and trailing commas, as enforced by Biome.
 - Prefer explicit `import type` when an import has no runtime use.
 - Keep public error messages descriptive and stable; tests assert exact messages
   where the diagnostic is part of the API.
@@ -99,6 +99,15 @@ boundaries.
 
 ## Tests and validation
 
+The build uses stable TypeScript 7 (native compiler) for declaration emit and
+type checking with `tsdown`. `tsd` remains the declaration-test runner and uses
+its own TypeScript compiler. Keep both checks until the native compiler has a
+compatible declaration-test runner. Run `npm run typecheck` to check
+framework source and runtime tests with the native compiler.
+
+Develop on Node.js 22.18+, 24.11+, or 26+ (required by the build tooling).
+This is a tooling requirement, not a change to the package's runtime target.
+
 Runtime tests use `node:test` and are named `*.test.ts`. Integration tests should
 exercise behavior through Fastify registration/injection and assert cleanup.
 Compile-time API tests are named `*.test-d.ts` and use `tsd` helpers such as
@@ -114,10 +123,10 @@ node --import tsx/esm --test src/path/to/file.test.ts
 # All runtime and declaration tests; builds first
 npm test
 
-# Formatting and ESLint
+# Formatting, import organization, and linting with Biome
 npm run lint
 
-# ESM, CJS, and declaration bundles
+# ESM, CJS, and declaration bundles with tsdown and native TypeScript
 npm run build
 ```
 

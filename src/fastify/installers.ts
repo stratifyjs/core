@@ -1,9 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import type { ProvidersMap } from "../providers/providers.types";
 import type { Container } from "../../src/container/container";
 import { resolveProviderMap } from "../modules/module";
 import type { ModuleContext } from "../modules/module.types";
-import type { InstallerOptions, InstallerConfig } from "./installers.types";
+import type { ProvidersMap } from "../providers/providers.types";
+import type { InstallerConfig, InstallerOptions } from "./installers.types";
 
 export function createInstaller<Providers extends ProvidersMap>(
   options: InstallerOptions<Providers>,

@@ -25,3 +25,5 @@ jobs:
     uses: fastify/workflows/.github/workflows/plugins-ci.yml@468d8888bf5527cb3843341f6e027d81a8b314f2 # v5
     with:
       lint: true
+      # Build tooling requires Node 22.18+, 24.11+, or 26+.
+      node-versions: '["22", "24", "26"]'

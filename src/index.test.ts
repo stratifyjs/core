@@ -1,4 +1,4 @@
-import { describe, test, TestContext } from "node:test";
+import { describe, type TestContext, test } from "node:test";
 import Fastify from "fastify";
 import {
   STRATIFY_ERR_CONFLICTING_APP_OPTIONS,
@@ -110,7 +110,8 @@ describe("createApp", () => {
       expose: () => ({ find: () => ["nested-user"] }),
     });
     let nestedUsers:
-      Awaited<ReturnType<typeof usersProvider.expose>> | undefined;
+      | Awaited<ReturnType<typeof usersProvider.expose>>
+      | undefined;
 
     const usersController = createController({
       name: "users-controller",

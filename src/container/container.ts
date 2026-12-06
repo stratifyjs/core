@@ -1,10 +1,10 @@
-import type { ModuleContext } from "../modules/module.types";
 import { STRATIFY_ERR_MISSING_CONTRACT_BINDING } from "../errors";
+import type { ModuleContext } from "../modules/module.types";
 import type {
+  BaseProviderDepsMap,
   DepValues,
   ProviderAny,
   ProviderDef,
-  BaseProviderDepsMap,
 } from "../providers/providers.types";
 
 export class Container {

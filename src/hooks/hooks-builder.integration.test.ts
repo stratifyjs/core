@@ -1,5 +1,4 @@
-import { describe, test, TestContext } from "node:test";
-import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
+import { describe, type TestContext, test } from "node:test";
 import {
   createAdapter,
   createApp,
@@ -7,8 +6,9 @@ import {
   createModule,
   createProvider,
 } from "..";
-import { createHooks } from "./hooks";
 import { createController } from "../controllers/controllers";
+import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
+import { createHooks } from "./hooks";
 
 describe("HTTP hooks builder integration", () => {
   test("registers HTTP hooks defined through createHooks", async (t: TestContext) => {
@@ -32,7 +32,7 @@ describe("HTTP hooks builder integration", () => {
       build: async ({ builder, deps, adaps }) => {
         t.assert.deepStrictEqual(deps.userRepo, exposed);
         t.assert.ok(typeof adaps.versionAdapter === "string");
-        builder.addHook("onRequest", async (req, reply) => {
+        builder.addHook("onRequest", async (_req, reply) => {
           reply.header("x-hook", "executed");
         });
       },
@@ -75,8 +75,7 @@ describe("HTTP hooks builder integration", () => {
       type: "http",
       deps: { userRepo },
       build: ({ builder }) => {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
+        // @ts-expect-error Intentionally invalid synchronous hook
         builder.addHook("onRequest", () => {});
       },
     });
@@ -112,10 +111,10 @@ describe("HTTP hooks builder integration", () => {
       type: "http",
       deps: {},
       build: async ({ builder }) => {
-        builder.addHook("onRequest", async (req, reply) => {
+        builder.addHook("onRequest", async (_req, reply) => {
           reply.header("x-one", "1");
         });
-        builder.addHook("onRequest", async (req, reply) => {
+        builder.addHook("onRequest", async (_req, reply) => {
           reply.header("x-two", "2");
         });
       },
@@ -166,7 +165,7 @@ describe("HTTP hooks builder integration", () => {
     let onResponse_hook_executed = false;
     let onError_hook_executed = false;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
     const captured: Record<string, any[]> = {
       onRequest: [],
       preParsing: [],
@@ -189,7 +188,7 @@ describe("HTTP hooks builder integration", () => {
           reply.header("x-onRequest", "ok");
         });
 
-        builder.addHook("preParsing", async (req, reply, payload) => {
+        builder.addHook("preParsing", async (req, _reply, payload) => {
           preParsing_hook_executed = true;
           captured.preParsing.push({ url: req.url, payload: !!payload });
           return payload;
@@ -205,7 +204,7 @@ describe("HTTP hooks builder integration", () => {
           captured.preHandler.push({ url: req.url });
         });
 
-        builder.addHook("onSend", async (req, reply, payload) => {
+        builder.addHook("onSend", async (_req, _reply, payload) => {
           onSend_hook_executed = true;
           captured.onSend.push({ payload });
           const json = JSON.parse(payload as string);
@@ -213,12 +212,12 @@ describe("HTTP hooks builder integration", () => {
           return JSON.stringify(json);
         });
 
-        builder.addHook("onResponse", async (req, reply) => {
+        builder.addHook("onResponse", async (_req, reply) => {
           onResponse_hook_executed = true;
           captured.onResponse.push({ status: reply.statusCode });
         });
 
-        builder.addHook("onError", async (req, reply, error) => {
+        builder.addHook("onError", async (_req, _reply, error) => {
           onError_hook_executed = true;
           captured.onError.push({ message: (error as Error).message });
         });
@@ -290,9 +289,9 @@ describe("App hooks builder integration", () => {
     let onClose_hook_executed = false;
 
     const captured = {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
       onRegister: [] as any[],
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
       onRoute: [] as any[],
     };
 

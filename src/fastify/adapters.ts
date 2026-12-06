@@ -1,4 +1,6 @@
-import {
+import type { FastifyInstance } from "fastify";
+import { restrictFastifyForAdapter } from "./adapter-fastify-instance";
+import type {
   AdapterAny,
   AdapterCache,
   AdapterDef,
@@ -6,8 +8,6 @@ import {
   AdapterOptions,
   AdapterValues,
 } from "./adapters.types";
-import type { FastifyInstance } from "fastify";
-import { restrictFastifyForAdapter } from "./adapter-fastify-instance";
 
 export function createAdapter<Value>(
   def: AdapterOptions<Value>,

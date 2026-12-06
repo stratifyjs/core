@@ -1,8 +1,8 @@
-import { describe, test } from "node:test";
 import assert from "node:assert";
+import { describe, test } from "node:test";
 import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
-import type { AppHookName } from "./hooks.types";
 import { AppHooksBuilder } from "./application-hooks-builder";
+import type { AppHookName } from "./hooks.types";
 
 const HOOKS: AppHookName[] = [
   "onReady",

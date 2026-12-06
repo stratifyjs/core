@@ -1,12 +1,12 @@
-import { describe, test, TestContext } from "node:test";
+import { describe, type TestContext, test } from "node:test";
 import {
-  createProvider,
-  createModule,
+  createAdapter,
   createApp,
   createController,
-  createInstaller,
   createHooks,
-  createAdapter,
+  createInstaller,
+  createModule,
+  createProvider,
 } from "..";
 
 describe("describeTree", () => {
@@ -104,9 +104,9 @@ describe("describeTree", () => {
 `;
 
     console.log(tree);
-    // eslint-disable-next-line no-control-regex
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: Strip ANSI escape sequences in assertions.
     const stripAnsi = (s: string) => s.replace(/\x1B\[[0-9;]*m/g, "");
-    t.assert.match(stripAnsi(tree) + "\n", new RegExp(expected));
+    t.assert.match(`${stripAnsi(tree)}\n`, new RegExp(expected));
     await app.close();
   });
 });

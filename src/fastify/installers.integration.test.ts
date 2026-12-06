@@ -1,10 +1,10 @@
-import { describe, test, TestContext } from "node:test";
+import { describe, type TestContext, test } from "node:test";
 import {
   createApp,
+  createController,
   createInstaller,
   createModule,
   createProvider,
-  createController,
 } from "..";
 
 describe("installer builder integration", () => {

@@ -1,19 +1,19 @@
 import { expectError, expectType } from "tsd";
-import * as api from ".";
+import * as api from "../dist/index.js";
 import {
   adapter,
   controller,
-  createAdapter,
-  createController,
-  createHooks,
-  createInstaller,
-  createModule,
-  createProvider,
+  type createAdapter,
+  type createController,
+  type createHooks,
+  type createInstaller,
+  type createModule,
+  type createProvider,
   hooks,
   installer,
   mod,
   provider,
-} from ".";
+} from "../dist/index.js";
 
 expectType<typeof createProvider>(provider);
 expectType<typeof createModule>(mod);
