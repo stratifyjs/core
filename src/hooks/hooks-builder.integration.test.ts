@@ -8,10 +8,7 @@ import {
   createProvider,
 } from "..";
 import { createController } from "../controllers/controllers";
-import {
-  STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK,
-  STRATIFY_ERR_EXPECTED_SYNC_CALLBACK,
-} from "../errors";
+import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
 import { createHooks } from "./hooks";
 
 describe("HTTP hooks builder integration", () => {
@@ -451,16 +448,16 @@ describe("App hooks builder integration", () => {
     t.assert.strictEqual(response.body, "ok");
   });
 
-  test("fails startup when a registration callback returns a promise", async (t: TestContext) => {
+  test("propagates synchronous registration hook errors unchanged", async (t: TestContext) => {
     const fastify = Fastify();
     t.after(() => fastify.close());
-    // A void-typed callback can hide a Promise-returning function from TS.
-    const callback: () => void = () =>
-      Promise.reject(new Error("unexpected result"));
+    const failure = new Error("registration failed");
     const appHooks = createHooks({
       type: "app",
       build({ builder }) {
-        builder.addHook("onRoute", callback);
+        builder.addHook("onRoute", () => {
+          throw failure;
+        });
       },
     });
     const controller = createController({
@@ -482,9 +479,7 @@ describe("App hooks builder integration", () => {
           }),
           fastifyInstance: fastify,
         }),
-      new STRATIFY_ERR_EXPECTED_SYNC_CALLBACK(
-        'App hook "onRoute" in module "bad-registration"',
-      ),
+      (error) => error === failure,
     );
   });
 });

@@ -1,6 +1,6 @@
 import {
   ensureAsyncCallback,
-  wrapSyncCallback,
+  ensureSyncCallback,
 } from "../utils/ensure-async-callback";
 import type { AppHookMap, AppHookName } from "./hooks.types";
 
@@ -20,9 +20,8 @@ export class AppHooksBuilder {
     name: T,
     handler: AppHookMap[NoInfer<T>][number],
   ): this {
-    const callback = this.prepareHook(name, handler);
-
-    this.hooks[name].push(callback as never);
+    this.validateHook(name, handler);
+    this.hooks[name].push(handler as never);
     return this;
   }
 
@@ -32,28 +31,27 @@ export class AppHooksBuilder {
     name: T,
     handlers: AppHookMap[NoInfer<T>] | [],
   ): this {
-    const callbacks = handlers.map((handler, i) =>
-      this.prepareHook(name, handler, `[${i}]`),
-    );
-
-    for (const callback of callbacks) {
-      this.hooks[name].push(callback as never);
+    for (const [i, handler] of handlers.entries()) {
+      this.validateHook(name, handler, `[${i}]`);
+    }
+    for (const handler of handlers) {
+      this.hooks[name].push(handler as never);
     }
     return this;
   }
 
-  private prepareHook(
+  private validateHook(
     name: AppHookName,
     handler: AppHookMap[AppHookName][number],
     suffix = "",
-  ) {
+  ): void {
     const description = `App hook "${name}" in module "${this.moduleName}"${suffix}`;
     if (name === "onRoute" || name === "onRegister") {
-      return wrapSyncCallback(description, handler);
+      ensureSyncCallback(description, handler);
+      return;
     }
 
     ensureAsyncCallback(description, handler);
-    return handler;
   }
 
   getHooks(): Readonly<AppHookMap> {

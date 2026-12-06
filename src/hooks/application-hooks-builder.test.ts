@@ -92,14 +92,23 @@ describe("AppHooksBuilder", () => {
     }
   });
 
-  test("accepts synchronous registration handlers", () => {
+  test("registers original synchronous handlers without invoking or wrapping them", () => {
     const builder = new AppHooksBuilder("mod");
+    let invocations = 0;
+    const handler = () => {
+      invocations++;
+    };
 
     for (const hook of SYNC_HOOKS) {
-      assert.strictEqual(builder.addHook(hook, syncFn), builder);
-      assert.strictEqual(builder.addHooks(hook, [syncFn, syncFn]), builder);
-      assert.strictEqual(builder.getHooks()[hook].length, 3);
+      assert.strictEqual(builder.addHook(hook, handler), builder);
+      assert.strictEqual(builder.addHooks(hook, [handler, syncFn]), builder);
+      assert.deepStrictEqual(builder.getHooks()[hook], [
+        handler,
+        handler,
+        syncFn,
+      ]);
     }
+    assert.strictEqual(invocations, 0);
   });
 
   test("rejects asynchronous registration handlers before registration", () => {
