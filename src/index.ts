@@ -100,18 +100,46 @@ export async function createApp({
   });
 
   const fastify = fastifyInstance ?? Fastify(serverOptions);
-  fastify.decorate("ioc", new ApplicationIocContainer(container));
+  try {
+    // Establish cleanup before registration can expose provider resources.
+    fastify.addHook("onClose", async () => container.close(fastify));
+    fastify.decorate("ioc", new ApplicationIocContainer(container));
 
-  await registerModule(fastify, root, container);
+    await registerModule(fastify, root, container);
 
-  fastify.addHook("onReady", async () => container.ready(fastify));
-  fastify.addHook("onClose", async () => container.close(fastify));
+    fastify.addHook("onReady", async () => container.ready(fastify));
+    fastify.decorate("describeTree", () => describeTree(root));
+    await fastify.ready();
 
-  fastify.decorate("describeTree", () => describeTree(root));
-
-  await fastify.ready();
-
-  return fastify;
+    return fastify;
+  } catch (startupError) {
+    const cleanupErrors: unknown[] = [];
+    if (!fastifyInstance) {
+      try {
+        await fastify.close();
+      } catch (error) {
+        cleanupErrors.push(error);
+      }
+    }
+    // Fastify may fail before running its close hooks. Roll back the
+    // container independently, also when Fastify belongs to the caller.
+    // Container.close is idempotent even if cleanup previously failed.
+    try {
+      await container.close(fastify);
+    } catch (error) {
+      if (!cleanupErrors.includes(error)) {
+        cleanupErrors.push(error);
+      }
+    }
+    if (cleanupErrors.length > 0) {
+      throw new AggregateError(
+        [startupError, ...cleanupErrors],
+        "Application startup and rollback failed.",
+        { cause: startupError },
+      );
+    }
+    throw startupError;
+  }
 }
 
 function walkModules(m: ModuleAny, visit: (m: ModuleAny) => void): void {

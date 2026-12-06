@@ -10,6 +10,11 @@ export const STRATIFY_ERR_AMBIGUOUS_PROVIDER = createError<[string]>(
   'Provider "%s" resolves to multiple module bindings. Use a concrete provider definition for application-wide lookup.',
 );
 
+export const STRATIFY_ERR_CONTAINER_CLOSING = createError<[string]>(
+  "STRATIFY_ERR_CONTAINER_CLOSING",
+  'Cannot acquire provider "%s" during or after application shutdown.',
+);
+
 export const STRATIFY_ERR_CONFLICTING_APP_OPTIONS = createError<[]>(
   "STRATIFY_ERR_CONFLICTING_APP_OPTIONS",
   "Either provide fastifyInstance or serverOptions, not both.",

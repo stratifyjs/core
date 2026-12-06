@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import {
   STRATIFY_ERR_AMBIGUOUS_PROVIDER,
+  STRATIFY_ERR_CONTAINER_CLOSING,
   STRATIFY_ERR_MISSING_CONTRACT_BINDING,
   STRATIFY_ERR_PROVIDER_NOT_REGISTERED,
 } from "../errors";
@@ -27,6 +28,8 @@ export class Container {
   // Successful exposures are recorded after their dependencies, independent
   // of whether the requested definition was a contract or an override.
   private readonly acquired = new Map<ProviderAny, AcquiredProvider>();
+  private readonly pending = new Set<Promise<unknown>>();
+  private closePromise?: Promise<void>;
 
   constructor(
     private readonly overrides: ReadonlyMap<string, ProviderAny> = new Map(),
@@ -107,11 +110,23 @@ export class Container {
   private async getSelected<ProviderDepsMap extends BaseProviderDepsMap, Value>(
     provider: ProviderDef<ProviderDepsMap, Value>,
     ctx: ModuleContext,
+    instantiatingDependency = false,
   ): Promise<Value> {
     let value = this.singletons.get(provider) as Promise<Value> | undefined;
     if (!value) {
+      if (this.closePromise && !instantiatingDependency) {
+        throw new STRATIFY_ERR_CONTAINER_CLOSING(provider.name);
+      }
       value = this.instantiate(provider, ctx);
       this.singletons.set(provider, value);
+      const pending = value;
+      this.pending.add(pending);
+      // Observe settlement for shutdown bookkeeping, without replacing the
+      // cached promise or turning a rejection into a successful resolution.
+      void pending.then(
+        () => this.pending.delete(pending),
+        () => this.pending.delete(pending),
+      );
     }
 
     return value;
@@ -125,11 +140,34 @@ export class Container {
     }
   }
 
-  async close(fastify: FastifyInstance): Promise<void> {
+  close(fastify: FastifyInstance): Promise<void> {
+    this.closePromise ??= this.dispose(fastify);
+    return this.closePromise;
+  }
+
+  private async dispose(fastify: FastifyInstance): Promise<void> {
+    // Do not start another acquisition during shutdown. Let already-started
+    // acquisitions settle, including any remaining transitive dependencies.
+    await Promise.allSettled([...this.pending]);
+    const errors: unknown[] = [];
     for (const { provider, deps, value } of [
       ...this.acquired.values(),
     ].reverse()) {
-      await provider.onClose?.({ fastify, deps, value });
+      try {
+        await provider.onClose?.({ fastify, deps, value });
+      } catch (error) {
+        errors.push(error);
+      } finally {
+        this.singletons.delete(provider);
+        this.acquired.delete(provider);
+      }
+    }
+    this.singletons = new WeakMap();
+    if (errors.length === 1 && errors[0] instanceof Error) {
+      throw errors[0];
+    }
+    if (errors.length > 0) {
+      throw new AggregateError(errors, "Provider shutdown failed.");
     }
   }
 
@@ -144,7 +182,8 @@ export class Container {
 
     const depsObj: Record<string, unknown> = {};
     for (const [k, p] of depsEntries) {
-      depsObj[k] = await this.get(p, ctx);
+      const { provider: dependency } = this.selectProvider(p, ctx);
+      depsObj[k] = await this.getSelected(dependency, ctx, true);
     }
 
     const value = await provider.expose(depsObj as DepValues<ProviderDepsMap>);
