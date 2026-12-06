@@ -1,6 +1,6 @@
 ---
 name: core-testing
-description: Test Core behavior, public inference, errors, coverage and package output with node:test, Fastify and tsd.
+description: Test Core behavior, public inference, errors, resource lifetimes, coverage and package output with node:test, Fastify and tsd.
 ---
 
 # Core testing
@@ -14,6 +14,10 @@ description: Test Core behavior, public inference, errors, coverage and package 
 - Register cleanup when resources are acquired (`t.after` or `try/finally`).
   Close every Fastify instance, even on failure; avoid shared mutable state,
   unnecessary sockets, sleeps and forced exits.
+- For lifecycle, concurrent resolution, caching or memory changes, read
+  [resource safety](../core-security/references/resource-safety.md). Test
+  ownership, isolation and cleanup with bounded deterministic regressions;
+  use disposable processes for memory diagnostics, not fragile GC assertions.
 - Assert positive inference and rejected calls with `expectType`/`expectError`.
   Keep `src/public-api.test-d.ts` testing the emitted interface.
 - Define framework errors in `src/errors.ts` with `@fastify/error`, typed

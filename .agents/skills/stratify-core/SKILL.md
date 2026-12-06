@@ -52,6 +52,10 @@ and speculative abstractions.
   necessary type erasure or assertions. Never cast away a real error.
 - Validate invalid configuration at its owner; do not bypass Fastify schema
   validation or expose secrets. Never compile untrusted schemas.
+- For changes affecting trust boundaries, shared state, initialization or
+  resource ownership, use the relevant [core-security](../core-security/SKILL.md)
+  guidance. Preserve per-application state and the public lifecycle contract;
+  do not turn application composition abstractions into a security sandbox.
 - Verify source, tests and [public docs](https://stratifyjs.github.io/) before
   changing a contract. Explain intentional incompatibilities, migration and
   downstream CLI/example implications; do not assume unpublished versions

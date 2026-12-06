@@ -1,6 +1,6 @@
 ---
 name: core-release-management
-description: Assess Core consumer compatibility and SemVer; prepare or publish releases only with authorization.
+description: Assess Core consumer compatibility, SemVer and secure release readiness; prepare or publish releases only with authorization.
 ---
 
 # Release management
@@ -23,6 +23,9 @@ Authorized preparation: confirm package/version/branch/dist-tag, verify version
 is unused, update manifest/lockfile and migration notes, run
 [full checks](../core-testing/SKILL.md), inspect pack contents, dual-format
 exports and declarations, and assess independent docs/CLI compatibility.
+Use [package quality](../core-toolchain/references/package-quality.md) for the
+consumer artifact and [maintainer security](../core-security/references/maintainer-security.md)
+for publishing controls, dependency risk and coordinated security releases.
 
 Publishing requires separate maintainer authorization. Verify exact target,
 contents and successful checks; follow established publishing flow and verify
