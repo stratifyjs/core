@@ -19,6 +19,7 @@ export class RoutesBuilder {
     "onResponse",
     "onTimeout",
     "onError",
+    "onRequestAbort",
   ] as const;
 
   constructor(private readonly moduleName: string) {}

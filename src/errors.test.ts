@@ -100,8 +100,15 @@ const cases = {
     error: new errors.STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK("/bad handler"),
     message:
       'Expected an async function for "/bad handler". ' +
-      "Stratify enforces the use of async functions for hooks and route handlers " +
+      "Stratify enforces the use of async functions for asynchronous hooks and route handlers " +
       "to avoid mixing promise and callback paradigms, which can cause unexpected behavior.",
+    base: TypeError,
+  },
+  STRATIFY_ERR_EXPECTED_SYNC_CALLBACK: {
+    error: new errors.STRATIFY_ERR_EXPECTED_SYNC_CALLBACK("onRoute"),
+    message:
+      'Expected a synchronous function for "onRoute". ' +
+      "Fastify registration hooks do not await promises.",
     base: TypeError,
   },
 } satisfies Record<keyof typeof errors, ErrorCase>;

@@ -59,6 +59,19 @@ describe("HttpHooksBuilder", () => {
     }
   });
 
+  test("rejects non-native async callbacks returning promises", () => {
+    const builder = new HttpHooksBuilder("mod");
+
+    for (const hook of HOOKS) {
+      assert.throws(
+        () => builder.addHook(hook, () => Promise.resolve()),
+        new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK(
+          `Hook "${hook}" in module "mod"`,
+        ),
+      );
+    }
+  });
+
   test("getHooks returns all hooks initialized", () => {
     const builder = new HttpHooksBuilder("sample");
     const hooks = builder.getHooks();

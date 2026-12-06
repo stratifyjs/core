@@ -37,7 +37,10 @@ and speculative abstractions.
 - Installers have full Fastify access. Adapters expose Fastify-derived values,
   cached by adapter object per module and shared by hooks/controllers. Keep
   their read-only API restriction and type aligned; it is not a security sandbox.
-- Routes and hooks require async callbacks; never mix promises and `done`.
+- Registration hooks (`onRoute`, `onRegister`) are synchronous and must not
+  return promises. Other hooks and route handlers require native async callbacks;
+  never mix promises and `done`. Fastify route error handlers are a separate
+  contract.
 - `createApp` accepts a supplied instance or server options, not both; it
   returns after `ready()`, without listening. Preserve lifecycle and cleanup.
 

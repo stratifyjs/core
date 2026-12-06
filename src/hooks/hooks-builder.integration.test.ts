@@ -1,4 +1,5 @@
 import { describe, type TestContext, test } from "node:test";
+import Fastify from "fastify";
 import {
   createAdapter,
   createApp,
@@ -7,7 +8,10 @@ import {
   createProvider,
 } from "..";
 import { createController } from "../controllers/controllers";
-import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
+import {
+  STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK,
+  STRATIFY_ERR_EXPECTED_SYNC_CALLBACK,
+} from "../errors";
 import { createHooks } from "./hooks";
 
 describe("HTTP hooks builder integration", () => {
@@ -299,12 +303,12 @@ describe("App hooks builder integration", () => {
       type: "app",
       deps: {},
       build: async ({ builder }) => {
-        builder.addHook("onRegister", async (instance, opts) => {
+        builder.addHook("onRegister", (instance, opts) => {
           onRegister_hook_executed = true;
           captured.onRegister.push({ instance, opts });
         });
 
-        builder.addHook("onRoute", async (routeOptions) => {
+        builder.addHook("onRoute", (routeOptions) => {
           onRoute_hook_executed = true;
           captured.onRoute.push(routeOptions);
         });
@@ -356,6 +360,7 @@ describe("App hooks builder integration", () => {
     });
 
     const app = await createApp({ root });
+    t.after(() => app.close());
 
     await app.ready();
 
@@ -383,5 +388,103 @@ describe("App hooks builder integration", () => {
 
     t.assert.strictEqual(preClose_hook_executed, true);
     t.assert.strictEqual(onClose_hook_executed, true);
+  });
+
+  test("runs registration hooks synchronously in Fastify context before readiness", async (t: TestContext) => {
+    const events: string[] = [];
+    const appHooks = createHooks({
+      type: "app",
+      build({ builder }) {
+        builder.addHook("onRegister", function (instance, opts) {
+          t.assert.notStrictEqual(this, instance);
+          t.assert.strictEqual(this.version, instance.version);
+          t.assert.strictEqual(opts.prefix, "/child");
+          events.push("register");
+        });
+        builder.addHooks("onRoute", [
+          function (route) {
+            t.assert.strictEqual(typeof this.route, "function");
+            if (route.method === "GET") events.push("route");
+          },
+          (route) => {
+            if (route.method === "GET") {
+              t.assert.strictEqual(events.at(-1), "route");
+              events.push("second route");
+            }
+          },
+        ]);
+        builder.addHook("onReady", async () => {
+          await Promise.resolve();
+          events.push("ready");
+        });
+      },
+    });
+    const installer = createInstaller({
+      install({ fastify }) {
+        fastify.register(
+          async (child) => {
+            t.assert.strictEqual(events.at(-1), "register");
+            child.get("/", async () => "ok");
+            t.assert.strictEqual(events.at(-1), "second route");
+          },
+          { prefix: "/child" },
+        );
+      },
+    });
+
+    const app = await createApp({
+      root: createModule({
+        name: "registration-order",
+        hooks: [appHooks],
+        installers: [installer],
+      }),
+    });
+    t.after(() => app.close());
+    t.assert.deepStrictEqual(events, [
+      "register",
+      "route",
+      "second route",
+      "ready",
+    ]);
+    const response = await app.inject("/child/");
+    t.assert.strictEqual(response.statusCode, 200);
+    t.assert.strictEqual(response.body, "ok");
+  });
+
+  test("fails startup when a registration callback returns a promise", async (t: TestContext) => {
+    const fastify = Fastify();
+    t.after(() => fastify.close());
+    // A void-typed callback can hide a Promise-returning function from TS.
+    const callback: () => void = () =>
+      Promise.reject(new Error("unexpected result"));
+    const appHooks = createHooks({
+      type: "app",
+      build({ builder }) {
+        builder.addHook("onRoute", callback);
+      },
+    });
+    const controller = createController({
+      build({ builder }) {
+        builder.addRoute({
+          method: "GET",
+          url: "/",
+          handler: async () => "ok",
+        });
+      },
+    });
+    await t.assert.rejects(
+      () =>
+        createApp({
+          root: createModule({
+            name: "bad-registration",
+            hooks: [appHooks],
+            controllers: [controller],
+          }),
+          fastifyInstance: fastify,
+        }),
+      new STRATIFY_ERR_EXPECTED_SYNC_CALLBACK(
+        'App hook "onRoute" in module "bad-registration"',
+      ),
+    );
   });
 });

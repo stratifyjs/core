@@ -120,9 +120,7 @@ export interface HttpHooksConfig<
 
 // --- Application hooks ---
 
-export type OnReadyHandler =
-  | (() => Promise<void>)
-  | ((done: (err?: Error) => void) => void);
+export type OnReadyHandler = () => Promise<void>;
 
 export type OnListenHandler = () => Promise<void>;
 
@@ -130,12 +128,19 @@ export type OnCloseHandler = () => Promise<void>;
 
 export type OnPreCloseHandler = () => Promise<void>;
 
-export type OnRouteHandler = (route: RouteOptions) => void;
+// biome-ignore lint/suspicious/noConfusingVoidType: Unlike plain void, this union admits ordinary void callbacks but rejects Promise and other value returns.
+type SyncHookReturn = void | undefined;
+
+export type OnRouteHandler = (
+  this: FastifyInstance,
+  route: RouteOptions,
+) => SyncHookReturn;
 
 export type OnRegisterHandler = (
+  this: FastifyInstance,
   instance: FastifyInstance,
   opts: RegisterOptions & FastifyPluginOptions,
-) => void;
+) => SyncHookReturn;
 
 export type AppHookMap = {
   onReady: OnReadyHandler[];

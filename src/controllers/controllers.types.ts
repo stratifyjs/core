@@ -45,6 +45,7 @@ export type BaseStratifyRouteOptions = Omit<
   | "onResponse"
   | "onTimeout"
   | "onError"
+  | "onRequestAbort"
   | "handler"
   | "errorHandler"
 >;
@@ -62,7 +63,7 @@ export interface StratifyRouteOptions<
     reply: FastifyReply,
   ) => Promise<unknown>;
 
-  // Hooks (async or sync)
+  // Async hooks
   onRequest?: OnRequestHandler | OnRequestHandler[];
   preParsing?: OnPreParsingHandler | OnPreParsingHandler[];
   preValidation?: OnPreValidationHandler | OnPreValidationHandler[];

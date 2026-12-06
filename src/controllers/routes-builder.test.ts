@@ -63,6 +63,7 @@ describe("RoutesBuilder", () => {
     "onResponse",
     "onTimeout",
     "onError",
+    "onRequestAbort",
   ] as const;
 
   const asyncFn = async () => {};
@@ -149,6 +150,32 @@ describe("RoutesBuilder", () => {
       () => builder.addRoute(opts),
       new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK("/bad-handler handler"),
     );
+  });
+
+  test("rejects non-native async functions returning promises", () => {
+    const builder = new RoutesBuilder("root");
+    const handler = () => Promise.resolve("ok");
+
+    assert.throws(
+      () =>
+        builder.addRoute({ url: "/promise-handler", method: "GET", handler }),
+      new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK("/promise-handler handler"),
+    );
+
+    for (const hook of HOOKS) {
+      assert.throws(
+        () =>
+          builder.addRoute({
+            url: "/promise-hook",
+            method: "GET",
+            handler: async () => "ok",
+            [hook]: handler,
+          }),
+        new STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK(
+          `hook ${hook} in module "root"[0]`,
+        ),
+      );
+    }
   });
 
   test("accepts async handler", () => {
