@@ -1,6 +1,6 @@
 ---
 name: core-toolchain
-description: Maintain Core's native TypeScript, tsdown, Biome, npm lockfile, Node.js support and CI.
+description: Maintain Core's native TypeScript, tsdown, Biome, npm package quality, dependencies, Node.js support and CI.
 ---
 
 # Core toolchain
@@ -22,8 +22,10 @@ description: Maintain Core's native TypeScript, tsdown, Biome, npm lockfile, Nod
 For dependency upgrades check stable upstream releases, Node/peer support,
 compiler compatibility, and cross-platform optional dependencies. Verify a
 fresh install and audit runtime/dev dependencies separately; do not force
-incompatible fixes. Report residual findings. Keep CI least-privileged.
+incompatible fixes. Report residual findings. For supply-chain and CI changes,
+apply [maintainer security](../core-security/references/maintainer-security.md).
 
-For builds/packaging, inspect `npm pack --dry-run --ignore-scripts` and exercise
-ESM, CJS and declarations in a clean consumer as appropriate. Validate with
-[core-testing](../core-testing/SKILL.md); never publish to test a build.
+For package metadata, builds, distribution or consumer compatibility, read
+[package quality](references/package-quality.md). Inspect the tarball and test
+the public ESM/CJS and type entry points in a clean consumer as appropriate.
+Validate with [core-testing](../core-testing/SKILL.md); never publish to test a build.
