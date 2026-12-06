@@ -22,6 +22,7 @@ Read the matching local skills and only the references needed.
 | Fastify internals and lifecycle | [fastify-best-practices](.agents/skills/fastify-best-practices/SKILL.md) |
 | Node.js runtime and async behavior | [node](.agents/skills/node/SKILL.md) |
 | Advanced TypeScript and inference | [typescript-magician](.agents/skills/typescript-magician/SKILL.md) |
+| Meaningful engineering changes, design decisions and debugging insights | [engineering-mentor](.agents/skills/engineering-mentor/SKILL.md) |
 
 Use Git guidance before edits, architecture and testing guidance for code
 changes, and assess release impact at handoff. Core contracts and scripts
