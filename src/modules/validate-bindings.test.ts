@@ -445,17 +445,23 @@ describe("module binding validation", () => {
   });
 
   test("reports unmatched bindings even when the reachable graph contains a cycle", async (t: TestContext) => {
-    const port = contract<string>("cyclic");
-    const binding = createProvider({
-      name: port.name,
-      deps: { port },
-      expose: ({ port }) => port,
+    const first = contract<string>("first");
+    const second = contract<string>("second");
+    const firstBinding = createProvider({
+      name: first.name,
+      deps: { second },
+      expose: ({ second }) => second,
+    });
+    const secondBinding = createProvider({
+      name: second.name,
+      deps: { first },
+      expose: ({ first }) => first,
     });
     const unused = createProvider({ name: "unused", expose: () => "unused" });
     const root = createModule({
       name: "root",
-      bindings: [binding, unused],
-      installers: [createInstaller({ deps: { port }, install: () => {} })],
+      bindings: [firstBinding, secondBinding, unused],
+      installers: [createInstaller({ deps: { first }, install: () => {} })],
     });
     await assertInvalidApp(t, root, /"unused": no matching contract/);
   });

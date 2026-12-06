@@ -58,6 +58,7 @@ export function createProvider<
     },
   };
 
+  ensureNoSelfDependency(self);
   ensureNoContractsDepsWithHooks(self as ProviderAny);
 
   Object.defineProperty(self, kProviderId, {
@@ -80,6 +81,19 @@ export async function resolveDeps(
   }
 
   return out;
+}
+
+function ensureNoSelfDependency(provider: {
+  name: string;
+  deps: BaseProviderDepsMap;
+}): void {
+  for (const dependency of Object.values(provider.deps)) {
+    if (dependency.name === provider.name) {
+      throw new Error(
+        `Provider "${provider.name}" cannot depend on a provider with the same name.`,
+      );
+    }
+  }
 }
 
 function ensureNoContractsDepsWithHooks(

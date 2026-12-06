@@ -99,6 +99,81 @@ describe("createProvider", () => {
     });
   });
 
+  test("rejects a direct dependency with the same provider name", (t: TestContext) => {
+    const dependency = createProvider({
+      name: "service",
+      expose: () => "dependency",
+    });
+
+    t.assert.throws(
+      () =>
+        createProvider({
+          name: "service",
+          deps: { alias: dependency },
+          expose: ({ alias }) => alias,
+        }),
+      {
+        message:
+          'Provider "service" cannot depend on a provider with the same name.',
+      },
+    );
+  });
+
+  test("rejects a direct contract dependency with the same provider name", (t: TestContext) => {
+    const port = contract<string>("service");
+
+    t.assert.throws(
+      () =>
+        createProvider({
+          name: port.name,
+          deps: { port },
+          expose: ({ port }) => port,
+        }),
+      {
+        message:
+          'Provider "service" cannot depend on a provider with the same name.',
+      },
+    );
+  });
+
+  test("allows a dependency key matching the provider name when the dependency name differs", async (t: TestContext) => {
+    const dependency = createProvider({
+      name: "repository",
+      expose: () => "repository",
+    });
+    const service = createProvider({
+      name: "service",
+      deps: { service: dependency },
+      expose: ({ service }) => service,
+    });
+
+    t.assert.strictEqual(await service.resolve(), "repository");
+  });
+
+  test("withProviders rejects a replacement with the parent's provider name", (t: TestContext) => {
+    const repository = createProvider({
+      name: "repository",
+      expose: () => "repository",
+    });
+    const service = createProvider({
+      name: "service",
+      deps: { repository },
+      expose: ({ repository }) => repository,
+    });
+    const replacement = createProvider({
+      name: service.name,
+      expose: () => "replacement",
+    });
+
+    t.assert.throws(
+      () => service.withProviders(() => ({ repository: replacement })),
+      {
+        message:
+          'Provider "service" cannot depend on a provider with the same name.',
+      },
+    );
+  });
+
   test("providers can leverage Fastify application hooks", async (t: TestContext) => {
     t.plan(12);
 
