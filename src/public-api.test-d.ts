@@ -26,6 +26,7 @@ expectError(api.getProviderId);
 expectError(api.resolveDeps);
 expectError(api.getModuleId);
 expectError(api.registerModule);
+expectError(api.validateModuleBindings);
 expectError(api.resolveProviderMap);
 expectError(api.resolveAdapterMap);
 expectError(api.HttpHooksBuilder);
