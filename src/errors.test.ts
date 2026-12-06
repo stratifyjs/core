@@ -21,6 +21,12 @@ const cases = {
       'Provider "repository" resolves to multiple module bindings. Use a concrete provider definition for application-wide lookup.',
     base: Error,
   },
+  STRATIFY_ERR_CONTAINER_CLOSING: {
+    error: new errors.STRATIFY_ERR_CONTAINER_CLOSING("repository"),
+    message:
+      'Cannot acquire provider "repository" during or after application shutdown.',
+    base: Error,
+  },
   STRATIFY_ERR_CONFLICTING_APP_OPTIONS: {
     error: new errors.STRATIFY_ERR_CONFLICTING_APP_OPTIONS(),
     message: "Either provide fastifyInstance or serverOptions, not both.",

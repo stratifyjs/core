@@ -23,12 +23,26 @@ and speculative abstractions.
   hooks, installers, controllers and transitive dependencies in both original
   and overridden graphs; keep validation consistent with lookup.
 - Reject direct same-name dependencies. `withProviders` creates a new provider
-  retaining existing dependency keys and names. `resolve()` uses a fresh
-  container without module bindings.
-- `fastify.ioc.get` resolves registered providers by object/name in their
-  recorded context using the application's container.
-- Provider `onReady` and `onClose` run in the root context; these providers
-  cannot directly depend on contracts. `onError` is typed but not invoked yet.
+  retaining existing dependency keys and names, and preserves unchanged
+  dependency definition identities. Treat updater arguments as detached
+  snapshots: return replacement provider definitions rather than editing them
+  in place. `resolve()` uses a fresh container without module bindings.
+- `fastify.ioc.get` resolves definitions and names from the effective graph,
+  including selected concrete bindings and overrides. If a contract/name has
+  multiple effective identities, use a concrete provider definition to
+  disambiguate. Dependencies bypassed by overrides are not registered.
+- Provider `onReady` and `onClose` receive the root Fastify instance and the
+  actual acquired value and dependencies; these providers cannot directly
+  depend on contracts. Startup runs readiness in dependency order. Shutdown
+  attempts disposal of all acquired values in reverse order, never acquiring
+  inactive providers, even on startup failure. Acquisitions after readiness
+  are included in shutdown but not the completed readiness phase.
+  `onError` is typed but not invoked yet.
+- A failed `createApp` rolls back Core-managed provider resources and closes
+  only a Core-owned Fastify instance. The caller must close a supplied failed
+  instance. Preserve the original startup error, aggregating cleanup failures
+  where needed. Do not infer ownership of resources acquired inside a failed
+  provider `expose` before it returns a value.
 
 ## Fastify contracts
 
