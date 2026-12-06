@@ -4,7 +4,6 @@ import {
   STRATIFY_ERR_LIFECYCLE_CONTRACT_DEPENDENCIES,
   STRATIFY_ERR_PROVIDER_SELF_DEPENDENCY,
 } from "../errors";
-import type { ModuleContext } from "../modules/module.types";
 import { deepClone } from "../utils/deep-clone";
 import type {
   BaseProviderDepsMap,
@@ -111,20 +110,6 @@ export function createProvider<
   });
 
   return self;
-}
-
-export async function resolveDeps(
-  container: Container,
-  prov: ProviderAny,
-  ctx: ModuleContext,
-) {
-  const deps = prov.deps;
-  const out: Record<string, unknown> = {};
-  for (const [k, p] of Object.entries(deps)) {
-    out[k] = await container.get(p as ProviderAny, ctx);
-  }
-
-  return out;
 }
 
 function ensureNoSelfDependency(provider: {

@@ -15,6 +15,12 @@ const cases = {
     message: 'Provider "missing-%s-%d" is not registered in the application.',
     base: Error,
   },
+  STRATIFY_ERR_AMBIGUOUS_PROVIDER: {
+    error: new errors.STRATIFY_ERR_AMBIGUOUS_PROVIDER("repository"),
+    message:
+      'Provider "repository" resolves to multiple module bindings. Use a concrete provider definition for application-wide lookup.',
+    base: Error,
+  },
   STRATIFY_ERR_CONFLICTING_APP_OPTIONS: {
     error: new errors.STRATIFY_ERR_CONFLICTING_APP_OPTIONS(),
     message: "Either provide fastifyInstance or serverOptions, not both.",
