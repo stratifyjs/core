@@ -281,7 +281,12 @@ describe("module binding validation", () => {
     const app = await createApp({ root, overrides: [fake] });
     t.after(() => app.close());
     t.assert.strictEqual(await app.ioc.get(service), "fake");
-    await t.assert.rejects(() => app.ioc.get(serviceBinding), /not registered/);
+    t.assert.strictEqual(await app.ioc.get(serviceBinding), "fake");
+    t.assert.strictEqual(await app.ioc.get(fake), "fake");
+    await t.assert.rejects(
+      () => app.ioc.get(repositoryBinding),
+      /not registered/,
+    );
     t.assert.strictEqual(exposures, 0);
 
     const realApp = await createApp({ root });
