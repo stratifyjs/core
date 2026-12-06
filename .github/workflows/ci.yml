@@ -8,11 +8,11 @@ on:
       - "v*"
     paths-ignore:
       - "docs/**"
-      - "*.md"
+      - "**.[mM][dD]"
   pull_request:
     paths-ignore:
       - "docs/**"
-      - "*.md"
+      - "**.[mM][dD]"
 
 permissions:
   contents: read
