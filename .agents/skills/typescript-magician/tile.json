@@ -1,0 +1,11 @@
+{
+  "name": "mcollina/typescript-magician",
+  "version": "0.1.0",
+  "private": false,
+  "summary": "Resolve advanced TypeScript compiler errors or design complex generics, conditional and mapped types, inference, narrowing, overloads, utility types, or opaque IDs. Do not use for routine annotations.",
+  "skills": {
+    "typescript-magician": {
+      "path": "SKILL.md"
+    }
+  }
+}

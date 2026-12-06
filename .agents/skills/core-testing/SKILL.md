@@ -1,70 +1,39 @@
 ---
 name: core-testing
-description: Validate Stratify Core changes with node:test integration and unit tests, tsd declaration tests, coverage gates, error assertions and appropriate build and lint checks.
+description: Test Core behavior, public inference, errors, coverage and package output with node:test, Fastify and tsd.
 ---
 
-# Core Testing
+# Core testing
 
-Place runtime tests next to their implementation as `*.test.ts` using
-`node:test`, and declaration tests as `*.test-d.ts` using `tsd`. Use the
-public factories and real Fastify registration/injection for integration
-behavior. Use small deterministic provider fakes where needed.
+- Put `*.test.ts` (node:test) and `*.test-d.ts` (tsd) beside the implementation.
+  Reproduce bugs before fixing when practical. Test observable contracts,
+  including failures and boundaries, not incidental implementation details.
+- Use deterministic independent unit tests; use real public factories and
+  `app.inject()` for integration. Prefer provider fakes over mocking internals.
+  Cover affected identity, scope, overrides, concurrency and lifecycle.
+- Register cleanup when resources are acquired (`t.after` or `try/finally`).
+  Close every Fastify instance, even on failure; avoid shared mutable state,
+  unnecessary sockets, sleeps and forced exits.
+- Assert positive inference and rejected calls with `expectType`/`expectError`.
+  Keep `src/public-api.test-d.ts` testing the emitted interface.
+- Define framework errors in `src/errors.ts` with `@fastify/error`, typed
+  arguments, unique `STRATIFY_ERR_*` codes and appropriate inheritance.
+  Preserve messages/metadata and propagate application/Fastify errors unchanged.
+  Each constructor needs an independent case in `src/errors.test.ts` asserting
+  code, name, message, status and base class. Behavioral tests assert the
+  expected instance or code and dynamic message.
 
-## What to verify
-
-- Add a regression covering the reported failure, and relevant success,
-  boundary and error cases. Assert observable behavior, not incidental
-  implementation calls. For a public factory or type change, test runtime
-  behavior and generic inference as applicable.
-- For DI and module changes, exercise relevant identity, overrides, contract
-  bindings, isolation and concurrent resolution; for lifecycle changes
-  exercise readiness and resource cleanup.
-- Close every created Fastify instance and other owned resources even if a
-  test assertion fails. Use per-test cleanup (`t.after` or `try/finally`).
-  Do not share mutable application state between tests or use external
-  services when a deterministic local fixture suffices.
-- Use `expectType` and `expectError` from tsd to test valid inference and
-  invalid consumer calls. Keep the public export regression tests against
-  the built interface.
-
-## Framework errors
-
-Define internal constructors in `src/errors.ts` using `@fastify/error`,
-unique `STRATIFY_ERR_*` codes, typed format arguments and the appropriate base
-error type. Preserve descriptive diagnostics, error metadata and inheritance
-unless intentionally changing the contract. Keep constructors out of public
-barrels and let application and Fastify errors propagate unchanged.
-
-Add an independent case to `src/errors.test.ts` for every constructor:
-code, formatted message, name, status code and base class inheritance.
-In behavioral tests, assert the expected error instance when arguments are
-known, or match the code and dynamic message. Avoid tautological assertions
-that only reproduce the implementation's formatting.
-
-## Commands
+## Validation
 
 From the repository root:
 
 ```sh
-# Focused runtime regression while iterating
-node --import tsx/esm --test src/path/to/file.test.ts
-
-# Build, native type checking, runtime suite with c8 coverage, and tsd
-npm test
-
-# Biome formatter, linter and import organization checks
-npm run lint
-
-# Build ESM, CJS and declaration bundles explicitly when changing package API
-npm run build
+node --import tsx/esm --test src/path/to/file.test.ts # focused regression
+npm test # build, native typecheck, c8 runtime tests and tsd
+npm run lint # Biome
 ```
 
-Run `npm test` and `npm run lint` before handing off source or tooling changes;
-also inspect emitted files when changing exports, declarations or packaging.
-`scripts/run-tests.js` discovers runtime tests; verify that actual cases ran,
-not merely that the process exited successfully. Preserve existing test,
-coverage and compiler gates.
-
-For documentation or skill-only changes, validate links, referenced paths,
-examples and skill frontmatter instead of running unrelated runtime suites.
-Report completed, failed and skipped checks accurately.
+Run both full checks before completing source/tooling changes. For public API
+or package changes also inspect `npm run build` output. Verify tests actually
+ran; never relax coverage or assertions. For docs/skills, validate links,
+paths and skill frontmatter instead. Report failures and skipped checks.

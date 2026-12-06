@@ -1,0 +1,11 @@
+{
+  "name": "mcollina/fastify-best-practices",
+  "version": "0.1.0",
+  "private": false,
+  "summary": "Apply framework-specific Fastify mechanics such as plugins, hooks, serialization, authentication, CORS, WebSockets, performance, or deployment. For routes and wiring in Stratify applications, use fastify-stratify first.",
+  "skills": {
+    "fastify-best-practices": {
+      "path": "SKILL.md"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "mcollina/node-best-practices",
+  "version": "0.1.0",
+  "private": false,
+  "summary": "Handle Node.js runtime concerns such as native TypeScript stripping, streams and backpressure, shutdown, caching, logging, profiling, or flaky and stuck node:test processes. Do not use for routine domain or frontend edits.",
+  "skills": {
+    "node": {
+      "path": "SKILL.md"
+    }
+  }
+}
