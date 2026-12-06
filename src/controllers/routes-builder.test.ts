@@ -1,8 +1,8 @@
-import { describe, test } from "node:test";
 import assert from "node:assert";
+import { describe, test } from "node:test";
 import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
+import type { StratifyRouteOptions } from "./controllers.types";
 import { RoutesBuilder } from "./routes-builder";
-import { StratifyRouteOptions } from "./controllers.types";
 
 describe("RoutesBuilder", () => {
   test("should add and retrieve routes", () => {

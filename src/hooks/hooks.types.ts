@@ -1,4 +1,4 @@
-import {
+import type {
   FastifyInstance,
   FastifyPluginOptions,
   FastifyReply,
@@ -7,16 +7,16 @@ import {
   RequestPayload,
   RouteOptions,
 } from "fastify";
-import { HttpHooksBuilder } from "./http-hooks-builder";
-import { ExposeDeps, ProvidersMap } from "../providers";
-import { Container } from "../container/container";
-import { AppHooksBuilder } from "./application-hooks-builder";
+import type { Container } from "../container/container";
 import type {
   AdapterCache,
   AdapterMap,
   AdapterValues,
 } from "../fastify/adapters.types";
 import type { ModuleContext } from "../modules/module.types";
+import type { ExposeDeps, ProvidersMap } from "../providers";
+import type { AppHooksBuilder } from "./application-hooks-builder";
+import type { HttpHooksBuilder } from "./http-hooks-builder";
 
 // --- HTTP  hooks ---
 export type OnRequestHandler = (
@@ -121,7 +121,8 @@ export interface HttpHooksConfig<
 // --- Application hooks ---
 
 export type OnReadyHandler =
-  (() => Promise<void>) | ((done: (err?: Error) => void) => void);
+  | (() => Promise<void>)
+  | ((done: (err?: Error) => void) => void);
 
 export type OnListenHandler = () => Promise<void>;
 

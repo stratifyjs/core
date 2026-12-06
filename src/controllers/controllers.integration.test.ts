@@ -1,8 +1,8 @@
-import test, { describe, TestContext } from "node:test";
-import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
-import { createProvider } from "../providers";
-import { createModule } from "../modules";
+import test, { describe, type TestContext } from "node:test";
 import { createAdapter, createApp } from "..";
+import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
+import { createModule } from "../modules";
+import { createProvider } from "../providers";
 import { createController } from "./controllers";
 
 describe("routes builder integration", () => {

@@ -1,8 +1,8 @@
-import { AppHookMap, AppHookName } from "./hooks.types";
 import {
   ensureAsyncCallback,
   ensureAsyncCallbacks,
 } from "../utils/ensure-async-callback";
+import type { AppHookMap, AppHookName } from "./hooks.types";
 
 export class AppHooksBuilder {
   private readonly hooks: AppHookMap = {

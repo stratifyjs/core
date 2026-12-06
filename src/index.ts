@@ -3,29 +3,29 @@ import Fastify, {
   type FastifyServerOptions,
 } from "fastify";
 
-export * from "./providers";
-export * from "./modules";
-export * from "./hooks";
 export * from "./controllers";
 export * from "./fastify";
+export * from "./hooks";
+export * from "./modules";
+export * from "./providers";
 
-import { getProviderId, resolveDeps } from "./providers/providers";
-import type {
-  BaseProviderDepsMap,
-  ProviderAny,
-  ProviderDef,
-} from "./providers/providers.types";
 import { Container } from "./container/container";
-import { describeTree } from "./printer/describe-tree";
-import { getModuleId, registerModule } from "./modules/module";
-import type { ModuleAny, ModuleContext } from "./modules/module.types";
-import { validateModuleBindings } from "./modules/validate-bindings";
 import {
   STRATIFY_ERR_CONFLICTING_APP_OPTIONS,
   STRATIFY_ERR_DUPLICATE_MODULE_NAME,
   STRATIFY_ERR_DUPLICATE_PROVIDER_NAME,
   STRATIFY_ERR_PROVIDER_NOT_REGISTERED,
 } from "./errors";
+import { getModuleId, registerModule } from "./modules/module";
+import type { ModuleAny, ModuleContext } from "./modules/module.types";
+import { validateModuleBindings } from "./modules/validate-bindings";
+import { describeTree } from "./printer/describe-tree";
+import { getProviderId, resolveDeps } from "./providers/providers";
+import type {
+  BaseProviderDepsMap,
+  ProviderAny,
+  ProviderDef,
+} from "./providers/providers.types";
 
 export interface CreateAppOptions {
   root: ModuleAny;

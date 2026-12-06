@@ -1,6 +1,6 @@
 import { Type } from "@sinclair/typebox";
-import { createModule } from "../modules";
 import { expectType } from "tsd";
+import { createModule } from "../modules";
 import { createController } from "./controllers";
 
 const CreateUserSchema = {

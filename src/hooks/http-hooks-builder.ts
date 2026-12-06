@@ -1,5 +1,5 @@
-import { HttpHookMap, HttpHookName } from "./hooks.types";
 import { ensureAsyncCallback } from "../utils/ensure-async-callback";
+import type { HttpHookMap, HttpHookName } from "./hooks.types";
 
 export class HttpHooksBuilder {
   private readonly hooks: HttpHookMap = {

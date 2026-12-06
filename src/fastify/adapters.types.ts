@@ -2,7 +2,7 @@ import type { AdapterFastifyInstance } from "./adapter-fastify-instance";
 
 export type { AdapterFastifyInstance } from "./adapter-fastify-instance";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
 export type AdapterAny = AdapterDef<any>;
 export type AdapterMap = Record<string, AdapterAny>;
 export type AdapterValues<M extends AdapterMap> = {

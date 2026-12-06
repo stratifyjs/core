@@ -1,4 +1,4 @@
-import { describe, test, type TestContext } from "node:test";
+import { describe, type TestContext, test } from "node:test";
 import { FastifyError } from "@fastify/error";
 import * as errors from "./errors";
 

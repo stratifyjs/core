@@ -1,15 +1,15 @@
 import type { FastifyInstance } from "fastify";
 import fp from "fastify-plugin";
 import type { Container } from "../container/container";
-import {
+import type { AdapterCache } from "../fastify/adapters.types";
+import type { ProvidersMap } from "../providers/providers.types";
+import type {
   ModuleAny,
   ModuleContext,
   ModuleDef,
   ModuleOptions,
   SubModulesMap,
 } from "./module.types";
-import type { AdapterCache } from "../fastify/adapters.types";
-import type { ProvidersMap } from "../providers/providers.types";
 
 const kModuleId = Symbol("fastify-dependency-injection:moduleId");
 let __seq = 0;

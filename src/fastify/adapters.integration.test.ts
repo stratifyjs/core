@@ -1,16 +1,16 @@
-import { describe, test, TestContext } from "node:test";
+import { describe, type TestContext, test } from "node:test";
+import {
+  createAdapter,
+  createApp,
+  createController,
+  createHooks,
+  createInstaller,
+  createModule,
+} from "..";
 import {
   STRATIFY_ERR_ADAPTER_FORBIDDEN_API,
   STRATIFY_ERR_ADAPTER_READ_ONLY,
 } from "../errors";
-import {
-  createApp,
-  createModule,
-  createController,
-  createAdapter,
-  createHooks,
-  createInstaller,
-} from "..";
 
 describe("adapters integration", () => {
   test("registers installers", async (t: TestContext) => {
@@ -26,7 +26,7 @@ describe("adapters integration", () => {
         builder.addRoute({
           url: "/",
           method: "GET",
-          handler: async (req, rep) => {
+          handler: async (_req, rep) => {
             rep.send({
               ok: true,
               msg: adaps.versionAdapter,
@@ -122,15 +122,13 @@ describe("adapters integration", () => {
     const controller = createController({
       name: "cached",
       adaps: { a1: sharedAdapter, a2: sharedAdapter },
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      build: async ({ builder, adaps }) => {},
+      build: async () => {},
     });
 
     const hook = createHooks({
       type: "http",
       adaps: { a3: sharedAdapter, a4: sharedAdapter },
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      build: async ({ builder, adaps }) => {},
+      build: async () => {},
     });
 
     const root = createModule({
@@ -154,6 +152,7 @@ describe("adapters integration", () => {
       expose: async ({ fastify }) => ({
         version: fastify.version,
         external: fastify.getDecorator<typeof externalValue>("externalValue"),
+        // biome-ignore lint/suspicious/noSelfCompare: Verify that repeated adapter method reads preserve identity.
         stableMethodReference: fastify.getDecorator === fastify.getDecorator,
       }),
     });

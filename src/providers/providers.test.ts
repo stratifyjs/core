@@ -1,8 +1,8 @@
-import { describe, test, TestContext } from "node:test";
-import { STRATIFY_ERR_LIFECYCLE_CONTRACT_DEPENDENCIES } from "../errors";
-import { contract, createProvider } from "./providers";
-import { createModule } from "../modules";
+import { describe, type TestContext, test } from "node:test";
 import { createApp, createController, createHooks, createInstaller } from "..";
+import { STRATIFY_ERR_LIFECYCLE_CONTRACT_DEPENDENCIES } from "../errors";
+import { createModule } from "../modules";
+import { contract, createProvider } from "./providers";
 
 describe("createProvider", () => {
   test("providers can inherit other providers", async (t: TestContext) => {
@@ -24,7 +24,7 @@ describe("createProvider", () => {
       expose: async ({ foo, fooChild }) => {
         t.assert.deepStrictEqual(foo, { msg: "hello" });
         t.assert.deepStrictEqual(fooChild, { msg: "hello 2" });
-        return { msg: foo.msg + " world!" };
+        return { msg: `${foo.msg} world!` };
       },
     });
 

@@ -1,5 +1,5 @@
-import { describe, test } from "node:test";
 import assert from "node:assert";
+import { describe, test } from "node:test";
 import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
 import type { HttpHookName } from "./hooks.types";
 import { HttpHooksBuilder } from "./http-hooks-builder";

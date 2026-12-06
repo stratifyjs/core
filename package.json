@@ -21,39 +21,37 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
-    "test": "npm run build && npm run test:unit",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "npm run build && npm run typecheck && npm run test:unit",
     "test:unit": "c8 --check-coverage node scripts/run-tests.js && tsd",
-    "lint": "npm run format:check && eslint 'src/**/*.{ts,tsx}'",
-    "lint:fix": "npm run lint -- --fix",
-    "format": "prettier -w .",
-    "format:check": "prettier --check .",
+    "lint": "biome check --error-on-warnings",
+    "lint:fix": "biome check --write",
+    "format": "biome format --write",
+    "format:check": "biome format",
     "benchmark": "npm run build && node benchmarks/run.mjs",
     "prepare": "npm run build",
-    "prepublishOnly": "npm run build && npm run test"
+    "prepublishOnly": "npm run build && npm run test",
+    "typecheck": "tsc --noEmit"
   },
   "author": "jean.antoine.michelet@gmail.com",
   "license": "MIT",
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@types/node": "^26.6.6",
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^26.6.11",
     "c8": "^12.0.0",
-    "eslint": "^9.39.5",
-    "eslint-plugin-import": "^2.32.0",
-    "glob": "^14.0.3",
-    "prettier": "3.9.10",
+    "glob": "^15.0.0",
     "tsd": "^0.33.0",
-    "tsup": "^9.0.0",
+    "tsdown": "^0.23.8",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@fastify/error": "^4.2.0",
+    "@fastify/error": "^5.0.0",
     "@sinclair/typebox": "^0.34.52",
-    "fastify": "^5.12.7",
-    "fastify-plugin": "^6.0.1"
+    "fastify": "^5.12.8",
+    "fastify-plugin": "^6.0.1",
+    "rfdc": "^1.4.1"
   },
   "tsd": {
     "directory": "src"

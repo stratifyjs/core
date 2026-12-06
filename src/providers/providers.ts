@@ -6,7 +6,7 @@ import {
 } from "../errors";
 import type { ModuleContext } from "../modules/module.types";
 import { deepClone } from "../utils/deep-clone";
-import {
+import type {
   BaseProviderDepsMap,
   ProviderAny,
   ProviderContract,

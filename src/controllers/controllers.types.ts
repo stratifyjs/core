@@ -1,10 +1,17 @@
-import {
+import type { Static, TSchema } from "@sinclair/typebox";
+import type {
   FastifyInstance,
   FastifyReply,
   FastifyRequest,
   RouteOptions,
 } from "fastify";
-import {
+import type { Container } from "../container/container";
+import type {
+  AdapterCache,
+  AdapterMap,
+  AdapterValues,
+} from "../fastify/adapters.types";
+import type {
   OnErrorHookHandler,
   OnPreHandlerHandler,
   OnPreParsingHandler,
@@ -16,16 +23,9 @@ import {
   OnSendHookHandler,
   OnTimeoutHandler,
 } from "../hooks";
-import { Static, TSchema } from "@sinclair/typebox";
-import { ExposeDeps, ProvidersMap } from "../providers";
-import { RoutesBuilder } from "./routes-builder";
-import { Container } from "../container/container";
-import type {
-  AdapterCache,
-  AdapterMap,
-  AdapterValues,
-} from "../fastify/adapters.types";
 import type { ModuleContext } from "../modules/module.types";
+import type { ExposeDeps, ProvidersMap } from "../providers";
+import type { RoutesBuilder } from "./routes-builder";
 
 type ErrorHandler = (
   error: unknown,

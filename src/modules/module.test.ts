@@ -1,6 +1,6 @@
-import { describe, test, TestContext } from "node:test";
-import { createModule } from "./module";
+import { describe, type TestContext, test } from "node:test";
 import { createApp, createInstaller } from "..";
+import { createModule } from "./module";
 
 describe("module integration", () => {
   test("createModule defaults + describeTree presence", async (t: TestContext) => {

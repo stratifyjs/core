@@ -1,5 +1,5 @@
 import { expectError, expectType } from "tsd";
-import { createProvider, ProviderContract, ProviderDef } from "..";
+import { createProvider, type ProviderContract, type ProviderDef } from "..";
 
 interface Db {
   url: string;

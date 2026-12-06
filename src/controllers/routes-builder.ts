@@ -2,7 +2,7 @@ import {
   ensureAsyncCallback,
   ensureAsyncCallbacks,
 } from "../utils/ensure-async-callback";
-import { StratifyRouteOptions } from "./controllers.types";
+import type { StratifyRouteOptions } from "./controllers.types";
 
 export class RoutesBuilder {
   private readonly routes = new Set<

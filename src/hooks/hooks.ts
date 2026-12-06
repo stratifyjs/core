@@ -1,18 +1,18 @@
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance } from "fastify";
+import type { Container } from "../container/container";
+import { resolveAdapterMap } from "../fastify/adapters";
+import type { AdapterCache, AdapterMap } from "../fastify/adapters.types";
+import { resolveProviderMap } from "../modules/module";
+import type { ModuleContext } from "../modules/module.types";
 import type { ProvidersMap } from "../providers/providers.types";
-import {
+import { AppHooksBuilder } from "./application-hooks-builder";
+import type {
   AppHooksConfig,
   AppHooksOptions,
   HttpHooksConfig,
   HttpHooksOptions,
 } from "./hooks.types";
-import { Container } from "../container/container";
 import { HttpHooksBuilder } from "./http-hooks-builder";
-import { AppHooksBuilder } from "./application-hooks-builder";
-import { resolveProviderMap } from "../modules/module";
-import type { ModuleContext } from "../modules/module.types";
-import { resolveAdapterMap } from "../fastify/adapters";
-import type { AdapterCache, AdapterMap } from "../fastify/adapters.types";
 
 export function createHooks<
   Providers extends ProvidersMap,
@@ -31,7 +31,8 @@ export function createHooks<
   Adaps extends AdapterMap,
 >(
   options:
-    HttpHooksOptions<Providers, Adaps> | AppHooksOptions<Providers, Adaps>,
+    | HttpHooksOptions<Providers, Adaps>
+    | AppHooksOptions<Providers, Adaps>,
 ) {
   const { type, deps = {}, name = "unknown", adaps = {}, build } = options;
 
@@ -58,7 +59,7 @@ export function createHooks<
           ? new HttpHooksBuilder(ctx.name)
           : new AppHooksBuilder(ctx.name);
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
       await (build as any)({
         builder: hookBuilder,
         deps: providerMap,

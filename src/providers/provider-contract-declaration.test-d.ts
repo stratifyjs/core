@@ -1,5 +1,5 @@
 import { expectType } from "tsd";
-import { contract, createProvider, ProviderContract } from "..";
+import { contract, createProvider, type ProviderContract } from "..";
 
 // Ports
 interface X {

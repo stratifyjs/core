@@ -1,6 +1,6 @@
 import { STRATIFY_ERR_EXPECTED_ASYNC_CALLBACK } from "../errors";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: Intentional generic type erasure.
 type AnyFn = (...args: any[]) => unknown;
 
 const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;

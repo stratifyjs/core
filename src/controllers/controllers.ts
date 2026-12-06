@@ -1,9 +1,9 @@
-import type { ProvidersMap } from "../providers/providers.types";
-import { RoutesBuilder } from "./routes-builder";
-import type { ControllerConfig, ControllerOptions } from "./controllers.types";
-import { resolveProviderMap } from "../modules/module";
 import { resolveAdapterMap } from "../fastify/adapters";
 import type { AdapterMap } from "../fastify/adapters.types";
+import { resolveProviderMap } from "../modules/module";
+import type { ProvidersMap } from "../providers/providers.types";
+import type { ControllerConfig, ControllerOptions } from "./controllers.types";
+import { RoutesBuilder } from "./routes-builder";
 
 export function createController<
   Providers extends ProvidersMap,
