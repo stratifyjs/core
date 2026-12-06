@@ -15,8 +15,3 @@ Start with [AGENTS.md](AGENTS.md) for repository conventions and the relevant
 development skills in [`.agents/skills/`](.agents/skills/). The guidance lives
 in this repository and can be read directly by contributors or their coding
 tools, even if those tools do not discover skills automatically.
-
-The bundled Fastify, Node.js and TypeScript Magician skills come from
-[Matteo Collina's skills](https://github.com/mcollina/skills); their original
-MIT license notices are retained. Their references are preserved, with only
-local compiler alignment.
